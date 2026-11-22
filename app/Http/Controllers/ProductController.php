@@ -68,7 +68,6 @@ class ProductController extends Controller
             ->get();
 
         $totalProducts = Product::count();
-
         $activeProducts = Product::where('is_active', true)->count();
 
         $lowStockProducts = Product::query()
@@ -100,6 +99,15 @@ class ProductController extends Controller
             ->orderBy('name')
             ->get();
 
+        if ($categories->isEmpty()) {
+            return redirect()
+                ->route('categories.create')
+                ->with(
+                    'error',
+                    'Belum ada kategori produk. Silakan tambahkan kategori terlebih dahulu.'
+                );
+        }
+
         return view('products.create', compact('categories'));
     }
 
@@ -112,6 +120,7 @@ class ProductController extends Controller
             [
                 'category_id' => [
                     'required',
+                    'integer',
                     'exists:categories,id',
                 ],
                 'name' => [
@@ -142,7 +151,8 @@ class ProductController extends Controller
             ],
             [
                 'category_id.required' => 'Kategori produk wajib dipilih.',
-                'category_id.exists' => 'Kategori produk tidak valid.',
+                'category_id.integer' => 'Kategori produk tidak valid.',
+                'category_id.exists' => 'Kategori produk tidak ditemukan.',
 
                 'name.required' => 'Nama produk wajib diisi.',
                 'name.string' => 'Nama produk harus berupa teks.',
@@ -166,7 +176,9 @@ class ProductController extends Controller
             ]
         );
 
-        DB::transaction(function () use ($validated) {
+        $userId = $request->user()->getAuthIdentifier();
+
+        DB::transaction(function () use ($validated, $userId) {
 
             $initialStock = (int) $validated['stock'];
 
@@ -180,14 +192,10 @@ class ProductController extends Controller
                 'is_active' => $validated['is_active'],
             ]);
 
-            /*
-             * Jika produk mempunyai stok awal, catat juga
-             * sebagai riwayat persediaan.
-             */
             if ($initialStock > 0) {
                 StockMovement::create([
                     'product_id' => $product->id,
-                    'user_id' => auth()->id(),
+                    'user_id' => $userId,
                     'sale_id' => null,
                     'movement_type' => 'in',
                     'quantity' => $initialStock,
@@ -250,11 +258,7 @@ class ProductController extends Controller
     }
 
     /**
-     * Memperbarui informasi produk.
-     *
-     * Stok tidak diubah dari halaman edit produk.
-     * Perubahan stok nantinya dilakukan melalui
-     * modul Persediaan agar riwayat stok tetap tercatat.
+     * Memperbarui informasi produk dan stok aktual.
      */
     public function update(Request $request, Product $product)
     {
@@ -269,6 +273,7 @@ class ProductController extends Controller
                 ],
                 'category_id' => [
                     'required',
+                    'integer',
                     'exists:categories,id',
                 ],
                 'name' => [
@@ -281,6 +286,11 @@ class ProductController extends Controller
                     'numeric',
                     'min:0',
                     'max:9999999999.99',
+                ],
+                'stock' => [
+                    'required',
+                    'integer',
+                    'min:0',
                 ],
                 'minimum_stock' => [
                     'required',
@@ -299,7 +309,8 @@ class ProductController extends Controller
                 'product_code.unique' => 'Kode produk sudah digunakan.',
 
                 'category_id.required' => 'Kategori produk wajib dipilih.',
-                'category_id.exists' => 'Kategori produk tidak valid.',
+                'category_id.integer' => 'Kategori produk tidak valid.',
+                'category_id.exists' => 'Kategori produk tidak ditemukan.',
 
                 'name.required' => 'Nama produk wajib diisi.',
                 'name.string' => 'Nama produk harus berupa teks.',
@@ -310,6 +321,10 @@ class ProductController extends Controller
                 'price.min' => 'Harga produk tidak boleh kurang dari 0.',
                 'price.max' => 'Harga produk terlalu besar.',
 
+                'stock.required' => 'Stok produk wajib diisi.',
+                'stock.integer' => 'Stok harus berupa bilangan bulat.',
+                'stock.min' => 'Stok tidak boleh kurang dari 0.',
+
                 'minimum_stock.required' => 'Minimum stok wajib diisi.',
                 'minimum_stock.integer' => 'Minimum stok harus berupa bilangan bulat.',
                 'minimum_stock.min' => 'Minimum stok tidak boleh kurang dari 0.',
@@ -319,11 +334,61 @@ class ProductController extends Controller
             ]
         );
 
-        $product->update($validated);
+        $userId = $request->user()->getAuthIdentifier();
+
+        DB::transaction(function () use (
+            $validated,
+            $product,
+            $userId
+        ) {
+            // Mengunci data produk agar perubahan stok aman.
+            $lockedProduct = Product::query()
+                ->lockForUpdate()
+                ->findOrFail($product->id);
+
+            $oldStock = (int) $lockedProduct->stock;
+            $newStock = (int) $validated['stock'];
+
+            // Memperbarui informasi produk dan stok.
+            $lockedProduct->update([
+                'product_code' => $validated['product_code'],
+                'category_id' => $validated['category_id'],
+                'name' => $validated['name'],
+                'price' => $validated['price'],
+                'stock' => $newStock,
+                'minimum_stock' => $validated['minimum_stock'],
+                'is_active' => $validated['is_active'],
+            ]);
+
+            // Menghitung selisih stok.
+            $difference = $newStock - $oldStock;
+
+            // Tidak membuat riwayat jika stok tidak berubah.
+            if ($difference === 0) {
+                return;
+            }
+
+            // Menentukan jenis pergerakan stok.
+            $movementType = $difference > 0 ? 'in' : 'out';
+
+            // Mencatat perubahan stok ke riwayat persediaan.
+            StockMovement::create([
+                'product_id' => $lockedProduct->id,
+                'user_id' => $userId,
+                'sale_id' => null,
+                'movement_type' => $movementType,
+                'quantity' => abs($difference),
+                'notes' => 'Penyesuaian stok melalui Edit Produk. Stok sebelumnya: '
+                    . $oldStock
+                    . ', stok setelah perubahan: '
+                    . $newStock
+                    . '.',
+            ]);
+        });
 
         return redirect()
             ->route('products.index')
-            ->with('success', 'Data produk berhasil diperbarui.');
+            ->with('success', 'Data produk dan stok berhasil diperbarui.');
     }
 
     /**
@@ -331,30 +396,25 @@ class ProductController extends Controller
      */
     public function destroy(Product $product)
     {
-        /*
-         * Produk yang sudah mempunyai riwayat transaksi
-         * tidak boleh dihapus karena merupakan data historis.
-         */
         if ($product->saleItems()->exists()) {
             return redirect()
                 ->route('products.index')
                 ->with(
                     'error',
-                    'Produk tidak dapat dihapus karena sudah memiliki riwayat transaksi penjualan.'
+                    'Produk tidak dapat dihapus karena sudah memiliki riwayat transaksi penjualan. Silakan nonaktifkan produk.'
                 );
         }
 
-        DB::transaction(function () use ($product) {
+        if ($product->stockMovements()->exists()) {
+            return redirect()
+                ->route('products.index')
+                ->with(
+                    'error',
+                    'Produk tidak dapat dihapus karena sudah memiliki riwayat persediaan. Silakan nonaktifkan produk.'
+                );
+        }
 
-            /*
-             * Stock movement produk dihapus terlebih dahulu.
-             * Ini hanya dilakukan untuk produk yang belum pernah
-             * digunakan dalam transaksi penjualan.
-             */
-            $product->stockMovements()->delete();
-
-            $product->delete();
-        });
+        $product->delete();
 
         return redirect()
             ->route('products.index')
@@ -363,11 +423,6 @@ class ProductController extends Controller
 
     /**
      * Membuat kode produk otomatis.
-     *
-     * Contoh:
-     * PROD001
-     * PROD002
-     * PROD003
      */
     private function generateProductCode(): string
     {

@@ -17,11 +17,14 @@ class ReportController extends Controller
     {
         /*
         |--------------------------------------------------------------------------
-        | Filter Periode
+        | Filter Periode dan Hak Akses
         |--------------------------------------------------------------------------
         */
         $dateFrom = $request->input('date_from', '');
         $dateTo = $request->input('date_to', '');
+
+        $user = $request->user();
+        $isAdmin = $user->isAdmin();
 
         /*
         |--------------------------------------------------------------------------
@@ -29,28 +32,41 @@ class ReportController extends Controller
         |--------------------------------------------------------------------------
         |
         | Hanya transaksi completed yang dihitung sebagai penjualan.
-        | Transaksi cancelled tetap tersimpan sebagai riwayat,
-        | tetapi tidak masuk ke laporan penjualan berhasil.
+        | Admin melihat seluruh transaksi.
+        | Petugas hanya melihat transaksi miliknya sendiri.
         |
         */
-        $salesQuery = Sale::query()
-            ->where('status', 'completed');
+        $applySaleFilters = function ($query) use (
+            $dateFrom,
+            $dateTo,
+            $user,
+            $isAdmin
+        ) {
+            $query->where('status', 'completed');
 
-        if ($dateFrom !== '') {
-            $salesQuery->whereDate(
-                'sale_date',
-                '>=',
-                $dateFrom
-            );
-        }
+            if (!$isAdmin) {
+                $query->where('user_id', $user->getAuthIdentifier());
+            }
 
-        if ($dateTo !== '') {
-            $salesQuery->whereDate(
-                'sale_date',
-                '<=',
-                $dateTo
-            );
-        }
+            if ($dateFrom !== '') {
+                $query->whereDate(
+                    'sale_date',
+                    '>=',
+                    $dateFrom
+                );
+            }
+
+            if ($dateTo !== '') {
+                $query->whereDate(
+                    'sale_date',
+                    '<=',
+                    $dateTo
+                );
+            }
+        };
+
+        $salesQuery = Sale::query();
+        $applySaleFilters($salesQuery);
 
         /*
         |--------------------------------------------------------------------------
@@ -73,31 +89,7 @@ class ReportController extends Controller
         |--------------------------------------------------------------------------
         */
         $totalItemsSold = SaleItem::query()
-            ->whereHas('sale', function ($query) use (
-                $dateFrom,
-                $dateTo
-            ) {
-                $query->where(
-                    'status',
-                    'completed'
-                );
-
-                if ($dateFrom !== '') {
-                    $query->whereDate(
-                        'sale_date',
-                        '>=',
-                        $dateFrom
-                    );
-                }
-
-                if ($dateTo !== '') {
-                    $query->whereDate(
-                        'sale_date',
-                        '<=',
-                        $dateTo
-                    );
-                }
-            })
+            ->whereHas('sale', $applySaleFilters)
             ->sum('quantity');
 
         /*
@@ -116,31 +108,7 @@ class ReportController extends Controller
             ->with([
                 'product.category',
             ])
-            ->whereHas('sale', function ($query) use (
-                $dateFrom,
-                $dateTo
-            ) {
-                $query->where(
-                    'status',
-                    'completed'
-                );
-
-                if ($dateFrom !== '') {
-                    $query->whereDate(
-                        'sale_date',
-                        '>=',
-                        $dateFrom
-                    );
-                }
-
-                if ($dateTo !== '') {
-                    $query->whereDate(
-                        'sale_date',
-                        '<=',
-                        $dateTo
-                    );
-                }
-            })
+            ->whereHas('sale', $applySaleFilters)
             ->groupBy('product_id')
             ->orderByDesc('total_quantity')
             ->limit(5)
@@ -152,90 +120,21 @@ class ReportController extends Controller
         |--------------------------------------------------------------------------
         |
         | Hanya pelanggan yang terdaftar yang ditampilkan.
-        | Transaksi Pelanggan Umum tidak masuk ranking pelanggan.
+        | Ranking mengikuti transaksi sesuai hak akses pengguna.
         |
         */
         $topCustomers = Customer::query()
-            ->whereHas('sales', function ($query) use (
-                $dateFrom,
-                $dateTo
-            ) {
-                $query->where(
-                    'status',
-                    'completed'
-                );
-
-                if ($dateFrom !== '') {
-                    $query->whereDate(
-                        'sale_date',
-                        '>=',
-                        $dateFrom
-                    );
-                }
-
-                if ($dateTo !== '') {
-                    $query->whereDate(
-                        'sale_date',
-                        '<=',
-                        $dateTo
-                    );
-                }
-            })
+            ->whereHas(
+                'sales',
+                $applySaleFilters
+            )
             ->withCount([
                 'sales as completed_transactions_count'
-                    => function ($query) use (
-                        $dateFrom,
-                        $dateTo
-                    ) {
-                        $query->where(
-                            'status',
-                            'completed'
-                        );
-
-                        if ($dateFrom !== '') {
-                            $query->whereDate(
-                                'sale_date',
-                                '>=',
-                                $dateFrom
-                            );
-                        }
-
-                        if ($dateTo !== '') {
-                            $query->whereDate(
-                                'sale_date',
-                                '<=',
-                                $dateTo
-                            );
-                        }
-                    },
+                    => $applySaleFilters,
             ])
             ->withSum([
                 'sales as completed_sales_total'
-                    => function ($query) use (
-                        $dateFrom,
-                        $dateTo
-                    ) {
-                        $query->where(
-                            'status',
-                            'completed'
-                        );
-
-                        if ($dateFrom !== '') {
-                            $query->whereDate(
-                                'sale_date',
-                                '>=',
-                                $dateFrom
-                            );
-                        }
-
-                        if ($dateTo !== '') {
-                            $query->whereDate(
-                                'sale_date',
-                                '<=',
-                                $dateTo
-                            );
-                        }
-                    },
+                    => $applySaleFilters,
             ], 'total_amount')
             ->orderByDesc('completed_sales_total')
             ->limit(5)
@@ -246,7 +145,7 @@ class ReportController extends Controller
         | Kondisi Persediaan Saat Ini
         |--------------------------------------------------------------------------
         |
-        | Aturan status stok InoMitha:
+        | Informasi stok menampilkan kondisi persediaan toko.
         |
         | Aman:
         | stock > minimum_stock
@@ -355,7 +254,8 @@ class ReportController extends Controller
                 'lowStockProducts',
                 'outOfStockProducts',
                 'stockAttentionProducts',
-                'recentSales'
+                'recentSales',
+                'isAdmin'
             )
         );
     }

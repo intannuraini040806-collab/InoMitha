@@ -360,7 +360,7 @@
 
     .customer-table {
         width: 100%;
-        min-width: 850px;
+        min-width: 980px;
         border-collapse: collapse;
     }
 
@@ -468,6 +468,45 @@
         font-size: 9px;
         text-overflow: ellipsis;
         white-space: nowrap;
+    }
+
+    /* =========================================================
+       MEMBERSHIP BADGE
+    ========================================================= */
+
+    .membership-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 9px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .membership-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+    }
+
+    .membership-badge.member {
+        color: #80506a;
+        background: #f8eaf0;
+    }
+
+    .membership-badge.member .membership-dot {
+        background: #a64f78;
+    }
+
+    .membership-badge.non-member {
+        color: #81747b;
+        background: #f3f0f2;
+    }
+
+    .membership-badge.non-member .membership-dot {
+        background: #aaa0a5;
     }
 
     /* =========================================================
@@ -882,6 +921,8 @@
 
     <section class="customer-summary-grid">
 
+        {{-- TOTAL PELANGGAN --}}
+
         <div class="customer-summary-card">
 
             <div class="summary-icon">
@@ -898,21 +939,7 @@
         </div>
 
 
-        <div class="customer-summary-card">
-
-            <div class="summary-icon">
-                ▤
-            </div>
-
-            <div class="summary-content">
-                <span>Data Ditampilkan</span>
-                <h3>{{ number_format($customers->count()) }}</h3>
-            </div>
-
-            <div class="summary-decoration"></div>
-
-        </div>
-
+        {{-- TOTAL MEMBER --}}
 
         <div class="customer-summary-card">
 
@@ -921,8 +948,26 @@
             </div>
 
             <div class="summary-content">
-                <span>Status CRM</span>
-                <h3>Aktif</h3>
+                <span>Total Member</span>
+                <h3>{{ number_format($totalMembers) }}</h3>
+            </div>
+
+            <div class="summary-decoration"></div>
+
+        </div>
+
+
+        {{-- TOTAL NON-MEMBER --}}
+
+        <div class="customer-summary-card">
+
+            <div class="summary-icon">
+                ▤
+            </div>
+
+            <div class="summary-content">
+                <span>Total Non-Member</span>
+                <h3>{{ number_format($totalNonMembers) }}</h3>
             </div>
 
             <div class="summary-decoration"></div>
@@ -1034,6 +1079,7 @@
                             <th>Pelanggan</th>
                             <th>Kontak</th>
                             <th>Alamat</th>
+                            <th>Status Member</th>
                             <th>Transaksi</th>
                             <th>Aksi</th>
                         </tr>
@@ -1110,6 +1156,29 @@
                                 </td>
 
 
+                                {{-- MEMBERSHIP STATUS --}}
+
+                                <td>
+
+                                    @if ($customer->membership_status === 'member')
+
+                                        <span class="membership-badge member">
+                                            <span class="membership-dot"></span>
+                                            Member
+                                        </span>
+
+                                    @else
+
+                                        <span class="membership-badge non-member">
+                                            <span class="membership-dot"></span>
+                                            Non-Member
+                                        </span>
+
+                                    @endif
+
+                                </td>
+
+
                                 {{-- TRANSACTION --}}
 
                                 <td>
@@ -1162,15 +1231,21 @@
                                             ✎
                                         </a>
 
-                                        <button
-                                            type="button"
-                                            class="action-button action-delete delete-customer-button"
-                                            title="Hapus Pelanggan"
-                                            data-customer-name="{{ $customer->name }}"
-                                            data-delete-url="{{ route('customers.destroy', $customer) }}"
-                                        >
-                                            ×
-                                        </button>
+                                        {{-- HANYA ADMIN YANG BISA MENGHAPUS --}}
+
+                                        @if (auth()->user()->isAdmin())
+
+                                            <button
+                                                type="button"
+                                                class="action-button action-delete delete-customer-button"
+                                                title="Hapus Pelanggan"
+                                                data-customer-name="{{ $customer->name }}"
+                                                data-delete-url="{{ route('customers.destroy', $customer) }}"
+                                            >
+                                                ×
+                                            </button>
+
+                                        @endif
 
                                     </div>
 
@@ -1341,68 +1416,76 @@
 
 {{-- =========================================================
      DELETE CONFIRMATION MODAL
+     HANYA UNTUK ADMIN
 ========================================================= --}}
 
-<div
-    class="delete-modal-overlay"
-    id="deleteCustomerModal"
->
+@if (auth()->user()->isAdmin())
 
-    <div class="delete-modal">
+    <div
+        class="delete-modal-overlay"
+        id="deleteCustomerModal"
+    >
 
-        <div class="delete-modal-icon">
-            !
-        </div>
+        <div class="delete-modal">
 
-        <h3>Hapus Pelanggan?</h3>
+            <div class="delete-modal-icon">
+                !
+            </div>
 
-        <p>
-            Data pelanggan
-            <span
-                class="delete-customer-name"
-                id="deleteCustomerName"
-            ></span>
-            akan dihapus dari sistem. Riwayat transaksi yang
-            sudah tersimpan tidak ikut terhapus.
-        </p>
+            <h3>Hapus Pelanggan?</h3>
 
-        <div class="modal-actions">
+            <p>
+                Data pelanggan
+                <span
+                    class="delete-customer-name"
+                    id="deleteCustomerName"
+                ></span>
+                akan dihapus dari sistem. Riwayat transaksi yang
+                sudah tersimpan tidak ikut terhapus.
+            </p>
 
-            <button
-                type="button"
-                class="modal-cancel"
-                id="cancelDeleteCustomer"
-            >
-                Batal
-            </button>
-
-            <form
-                method="POST"
-                id="deleteCustomerForm"
-                class="delete-form"
-            >
-                @csrf
-                @method('DELETE')
+            <div class="modal-actions">
 
                 <button
-                    type="submit"
-                    class="modal-delete"
+                    type="button"
+                    class="modal-cancel"
+                    id="cancelDeleteCustomer"
                 >
-                    Ya, Hapus
+                    Batal
                 </button>
 
-            </form>
+                <form
+                    method="POST"
+                    id="deleteCustomerForm"
+                    class="delete-form"
+                >
+                    @csrf
+                    @method('DELETE')
+
+                    <button
+                        type="submit"
+                        class="modal-delete"
+                    >
+                        Ya, Hapus
+                    </button>
+
+                </form>
+
+            </div>
 
         </div>
 
     </div>
 
-</div>
+@endif
 
 @endsection
 
 
 @push('scripts')
+
+@if (auth()->user()->isAdmin())
+
 <script>
     document.addEventListener('DOMContentLoaded', function () {
 
@@ -1456,4 +1539,7 @@
 
     });
 </script>
+
+@endif
+
 @endpush

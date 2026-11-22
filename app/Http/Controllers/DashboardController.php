@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\Sale;
 use App\Models\SaleItem;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
@@ -325,6 +326,72 @@ class DashboardController extends Controller
                 'chartLabels',
                 'chartSales',
                 'chartTransactions',
+                'recentSales'
+            )
+        );
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Dashboard Petugas
+    |--------------------------------------------------------------------------
+    |
+    | Menampilkan ringkasan penjualan dan transaksi
+    | yang dicatat oleh Petugas yang sedang login.
+    |
+    */
+
+    public function kasir()
+    {
+        $userId = Auth::id();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Ringkasan Penjualan Hari Ini
+        |--------------------------------------------------------------------------
+        */
+
+        $todaySales = Sale::query()
+            ->where('user_id', $userId)
+            ->where('status', 'completed')
+            ->whereDate('sale_date', today())
+            ->sum('total_amount');
+
+        $todayTransactions = Sale::query()
+            ->where('user_id', $userId)
+            ->where('status', 'completed')
+            ->whereDate('sale_date', today())
+            ->count();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Transaksi Terbaru Petugas
+        |--------------------------------------------------------------------------
+        */
+
+        $recentSales = Sale::query()
+            ->with([
+                'customer',
+                'user',
+            ])
+            ->withCount('items')
+            ->where('user_id', $userId)
+            ->latest('sale_date')
+            ->limit(5)
+            ->get();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Kirim Data ke Dashboard Petugas
+        |--------------------------------------------------------------------------
+        */
+
+        return view(
+            'kasir.dashboard',
+            compact(
+                'todaySales',
+                'todayTransactions',
                 'recentSales'
             )
         );

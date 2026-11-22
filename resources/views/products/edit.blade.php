@@ -1033,14 +1033,14 @@
                             <div class="stock-lock-content">
 
                                 <h4>
-                                    Stok Tidak Diedit dari Halaman Ini
+                                    Penyesuaian Stok Tercatat Otomatis
                                 </h4>
 
                                 <p>
-                                    Perubahan jumlah stok akan dilakukan
-                                    melalui modul Persediaan agar setiap
-                                    stok masuk dan keluar tercatat
-                                    dalam riwayat sistem.
+                                    Jika jumlah stok diubah melalui halaman ini,
+                                    sistem akan mencatat selisihnya pada
+                                    Riwayat Persediaan beserta akun pengguna
+                                    yang melakukan perubahan.
                                 </p>
 
                             </div>
@@ -1061,6 +1061,43 @@
 
 
                         <div class="form-grid">
+
+                            {{-- STOCK --}}
+                            <div class="form-group">
+
+                                <label
+                                    for="stock"
+                                    class="form-label"
+                                >
+                                    Stok Aktual
+                                    <span class="required">*</span>
+                                </label>
+
+                                <input
+                                    type="number"
+                                    id="stock"
+                                    name="stock"
+                                    value="{{ old('stock', $product->stock) }}"
+                                    class="form-control @error('stock') is-invalid @enderror"
+                                    min="0"
+                                    step="1"
+                                    required
+                                >
+
+                                @error('stock')
+                                    <div class="error-message">
+                                        ! {{ $message }}
+                                    </div>
+                                @enderror
+
+                                <div class="form-help">
+                                    Masukkan jumlah barang yang benar-benar
+                                    tersedia saat ini. Setiap perubahan akan
+                                    dicatat pada Riwayat Persediaan.
+                                </div>
+
+                            </div>
+
 
                             {{-- MINIMUM STOCK --}}
                             <div class="form-group">

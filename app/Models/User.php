@@ -14,7 +14,9 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
     ];
+
 
     protected $hidden = [
         'password',
@@ -27,6 +29,18 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    // Mengecek apakah pengguna adalah Admin
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    // Mengecek apakah pengguna adalah Kasir
+    public function isKasir(): bool
+    {
+        return $this->role === 'kasir';
     }
 
     public function sales()

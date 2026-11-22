@@ -151,7 +151,7 @@
         }
 
         /* =========================
-        AI NAVIGATION
+           AI NAVIGATION
         ========================= */
 
         .ai-nav-link {
@@ -204,7 +204,7 @@
         }
 
         /* =========================
-        SIDEBAR AI CARD
+           SIDEBAR AI CARD
         ========================= */
 
         .sidebar-ai-card {
@@ -382,7 +382,7 @@
         }
 
         /* =========================
-        LOGOUT CONFIRMATION MODAL
+           LOGOUT CONFIRMATION MODAL
         ========================= */
 
         .logout-modal-overlay {
@@ -781,6 +781,12 @@
 
 <body>
 
+    @php
+        $currentUser = auth()->user();
+        $isAdmin = $currentUser->isAdmin();
+        $userRoleLabel = $isAdmin ? 'Administrator' : 'Petugas';
+    @endphp
+
     <aside class="sidebar" id="sidebar">
 
         <div class="brand">
@@ -802,16 +808,31 @@
 
         <ul class="nav-menu">
 
+            {{-- DASHBOARD --}}
             <li class="nav-item">
                 <a
                     href="{{ route('dashboard') }}"
-                    class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}"
+                    class="nav-link {{ request()->routeIs('dashboard', 'admin.dashboard', 'kasir.dashboard') ? 'active' : '' }}"
                 >
                     <span class="nav-icon">⌂</span>
                     <span>Dashboard</span>
                 </a>
             </li>
 
+
+            {{-- PROFIL SAYA: ADMIN DAN PETUGAS --}}
+            <li class="nav-item">
+                <a
+                    href="{{ route('profile.edit') }}"
+                    class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}"
+                >
+                    <span class="nav-icon">♙</span>
+                    <span>Profil Saya</span>
+                </a>
+            </li>
+
+
+            {{-- PELANGGAN: ADMIN DAN PETUGAS --}}
             <li class="nav-item">
                 <a
                     href="{{ route('customers.index') }}"
@@ -822,16 +843,47 @@
                 </a>
             </li>
 
-            <li class="nav-item">
-                <a
-                    href="{{ route('categories.index') }}"
-                    class="nav-link {{ request()->routeIs('categories.*') || request()->routeIs('products.*') ? 'active' : '' }}"
-                >
-                    <span class="nav-icon">◇</span>
-                    <span>Produk & Kategori</span>
-                </a>
-            </li>
 
+            {{-- MENU KHUSUS ADMIN --}}
+            @if ($isAdmin)
+
+                {{-- MANAJEMEN PENGGUNA --}}
+                <li class="nav-item">
+                    <a
+                        href="{{ route('users.index') }}"
+                        class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}"
+                    >
+                        <span class="nav-icon">♙</span>
+                        <span>Manajemen Pengguna</span>
+                    </a>
+                </li>
+
+                {{-- RIWAYAT AKTIVITAS ADMIN --}}
+                <li class="nav-item">
+                    <a
+                        href="{{ route('activity-logs.index') }}"
+                        class="nav-link {{ request()->routeIs('activity-logs.*') ? 'active' : '' }}"
+                    >
+                        <span class="nav-icon">◷</span>
+                        <span>Riwayat Aktivitas</span>
+                    </a>
+                </li>
+
+                {{-- PRODUK DAN KATEGORI --}}
+                <li class="nav-item">
+                    <a
+                        href="{{ route('categories.index') }}"
+                        class="nav-link {{ request()->routeIs('categories.*', 'products.*') ? 'active' : '' }}"
+                    >
+                        <span class="nav-icon">◇</span>
+                        <span>Produk & Kategori</span>
+                    </a>
+                </li>
+
+            @endif
+
+
+            {{-- TRANSAKSI PENJUALAN: ADMIN DAN PETUGAS --}}
             <li class="nav-item">
                 <a
                     href="{{ route('sales.index') }}"
@@ -842,98 +894,152 @@
                 </a>
             </li>
 
-            <li class="nav-item">
-                <a
-                    href="{{ route('inventory.index') }}"
-                    class="nav-link {{ request()->routeIs('inventory.*') ? 'active' : '' }}"
-                >
-                    <span class="nav-icon">≡</span>
-                    <span>Persediaan</span>
-                </a>
-            </li>
 
-            <li class="nav-item">
-                <a
-                    href="{{ route('reports.index') }}"
-                    class="nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}"
-                >
-                    <span class="nav-icon">▤</span>
-                    <span>Laporan</span>
-                </a>
-            </li>
+            {{-- PERSEDIAAN ADMIN --}}
+            @if ($isAdmin)
+
+                <li class="nav-item">
+                    <a
+                        href="{{ route('inventory.index') }}"
+                        class="nav-link {{ request()->routeIs('inventory.index', 'inventory.history') ? 'active' : '' }}"
+                    >
+                        <span class="nav-icon">≡</span>
+                        <span>Persediaan</span>
+                    </a>
+                </li>
+
+            @endif
+
+
+            {{-- LAPORAN ADMIN --}}
+            @if ($isAdmin)
+
+                <li class="nav-item">
+                    <a
+                        href="{{ route('reports.index') }}"
+                        class="nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}"
+                    >
+                        <span class="nav-icon">▤</span>
+                        <span>Laporan</span>
+                    </a>
+                </li>
+
+            @endif
+
+
+            {{-- STOK MASUK PETUGAS --}}
+            @if (!$isAdmin)
+
+                <li class="nav-item">
+                    <a
+                        href="{{ route('inventory.stock-in.create') }}"
+                        class="nav-link {{ request()->routeIs('inventory.stock-in.*') ? 'active' : '' }}"
+                    >
+                        <span class="nav-icon">＋</span>
+                        <span>Stok Masuk</span>
+                    </a>
+                </li>
+
+
+                {{-- STOK KELUAR PETUGAS --}}
+                <li class="nav-item">
+                    <a
+                        href="{{ route('inventory.stock-out.create') }}"
+                        class="nav-link {{ request()->routeIs('inventory.stock-out.*') ? 'active' : '' }}"
+                    >
+                        <span class="nav-icon">－</span>
+                        <span>Stok Keluar</span>
+                    </a>
+                </li>
+
+            @endif
 
         </ul>
 
-        <div class="menu-label">
-            Artificial Intelligence
-        </div>
 
-        <ul class="nav-menu">
+        {{-- AI BUSINESS ASSISTANT KHUSUS ADMIN --}}
+        @if ($isAdmin)
 
-            <li class="nav-item">
+            <div class="menu-label">
+                Artificial Intelligence
+            </div>
 
-                <a
-                    href="{{ route('ai.index') }}"
-                    class="nav-link ai-nav-link {{ request()->routeIs('ai.*') ? 'active' : '' }}"
-                >
+            <ul class="nav-menu">
 
-                    <span class="nav-icon ai-nav-icon">
-                        ✦
-                    </span>
+                <li class="nav-item">
 
-                    <span class="ai-nav-content">
+                    <a
+                        href="{{ route('ai.index') }}"
+                        class="nav-link ai-nav-link {{ request()->routeIs('ai.*') ? 'active' : '' }}"
+                    >
 
-                        <span class="ai-nav-title">
-                            AI Business Assistant
+                        <span class="nav-icon ai-nav-icon">
+                            ✦
                         </span>
 
-                        <span class="ai-nav-status">
-                            Gemini AI Aktif
+                        <span class="ai-nav-content">
+
+                            <span class="ai-nav-title">
+                                AI Business Assistant
+                            </span>
+
+                            <span class="ai-nav-status">
+                                Gemini AI Aktif
+                            </span>
+
                         </span>
 
-                    </span>
+                    </a>
 
-                </a>
+                </li>
 
-            </li>
+            </ul>
 
-        </ul>
 
-        <div class="sidebar-bottom">
+            {{-- AI SIDEBAR CARD --}}
+            <div class="sidebar-bottom">
 
-            <div class="sidebar-ai-card">
+                <div class="sidebar-ai-card">
 
-                <div class="sidebar-ai-card-header">
+                    <div class="sidebar-ai-card-header">
 
-                    <div class="sidebar-ai-icon">
-                        ✦
-                    </div>
-
-                    <div>
-                        <div class="sidebar-ai-card-title">
-                            InoMitha AI
+                        <div class="sidebar-ai-icon">
+                            ✦
                         </div>
 
-                        <div class="sidebar-ai-card-label">
-                            Business Intelligence
+                        <div>
+                            <div class="sidebar-ai-card-title">
+                                InoMitha AI
+                            </div>
+
+                            <div class="sidebar-ai-card-label">
+                                Business Intelligence
+                            </div>
                         </div>
+
                     </div>
+
+                    <p class="sidebar-ai-card-text">
+                        Analisis penjualan, rekomendasi promosi,
+                        dan persediaan berbasis AI.
+                    </p>
 
                 </div>
 
-                <p class="sidebar-ai-card-text">
-                    Analisis penjualan, rekomendasi promosi,
-                    dan persediaan berbasis AI.
-                </p>
-
             </div>
 
-        </div>
+        @endif
 
     </aside>
 
+
+    {{-- =========================
+         MAIN CONTENT
+    ========================== --}}
+
     <div class="main-wrapper">
 
+        {{-- TOPBAR --}}
         <header class="topbar">
 
             <div style="display: flex; align-items: center; gap: 15px;">
@@ -953,26 +1059,30 @@
 
             </div>
 
+
+            {{-- USER PROFILE --}}
             <div class="topbar-right">
 
                 <div class="user-profile">
 
                     <div class="avatar">
-                        {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                        {{ strtoupper(substr($currentUser->name, 0, 1)) }}
                     </div>
 
                     <div class="user-detail">
                         <div class="user-name">
-                            {{ auth()->user()->name }}
+                            {{ $currentUser->name }}
                         </div>
 
                         <div class="user-role">
-                            Administrator
+                            {{ $userRoleLabel }}
                         </div>
                     </div>
 
                 </div>
 
+
+                {{-- LOGOUT --}}
                 <form
                     action="{{ route('logout') }}"
                     method="POST"
@@ -994,6 +1104,8 @@
 
         </header>
 
+
+        {{-- PAGE CONTENT --}}
         <main class="content">
 
             @if (session('success'))
@@ -1019,271 +1131,277 @@
 
     </div>
 
-        {{-- =========================
-            LOGOUT CONFIRMATION MODAL
-        ========================== --}}
 
+    {{-- =========================
+        LOGOUT CONFIRMATION MODAL
+    ========================== --}}
+
+    <div
+        class="logout-modal-overlay"
+        id="logoutModal"
+        aria-hidden="true"
+    >
         <div
-            class="logout-modal-overlay"
-            id="logoutModal"
-            aria-hidden="true"
+            class="logout-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="logoutModalTitle"
         >
-            <div
-                class="logout-modal"
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="logoutModalTitle"
+
+            <button
+                type="button"
+                class="logout-modal-close"
+                id="closeLogoutModal"
+                aria-label="Tutup konfirmasi"
             >
+                ×
+            </button>
+
+            <div class="logout-modal-icon">
+                <span>↗</span>
+            </div>
+
+            <div class="logout-modal-label">
+                Konfirmasi Keluar
+            </div>
+
+            <h3 id="logoutModalTitle">
+                Keluar dari InoMitha?
+            </h3>
+
+            <p class="logout-modal-description">
+                Apakah Anda yakin ingin mengakhiri sesi?
+                Anda perlu masuk kembali untuk mengakses
+                sistem InoMitha.
+            </p>
+
+            <div class="logout-modal-user">
+
+                <div class="logout-modal-avatar">
+                    {{ strtoupper(substr($currentUser->name, 0, 1)) }}
+                </div>
+
+                <div class="logout-modal-user-info">
+
+                    <strong>
+                        {{ $currentUser->name }}
+                    </strong>
+
+                    <span>
+                        {{ $userRoleLabel }} · IntanMitha Collection
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="logout-modal-actions">
 
                 <button
                     type="button"
-                    class="logout-modal-close"
-                    id="closeLogoutModal"
-                    aria-label="Tutup konfirmasi"
+                    class="logout-cancel-button"
+                    id="cancelLogout"
                 >
-                    ×
+                    Batal
                 </button>
 
-                <div class="logout-modal-icon">
-                    <span>↗</span>
-                </div>
-
-                <div class="logout-modal-label">
-                    Konfirmasi Keluar
-                </div>
-
-                <h3 id="logoutModalTitle">
-                    Keluar dari InoMitha?
-                </h3>
-
-                <p class="logout-modal-description">
-                    Apakah Anda yakin ingin mengakhiri sesi?
-                    Anda perlu masuk kembali untuk mengakses
-                    sistem InoMitha.
-                </p>
-
-                <div class="logout-modal-user">
-
-                    <div class="logout-modal-avatar">
-                        {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-                    </div>
-
-                    <div class="logout-modal-user-info">
-
-                        <strong>
-                            {{ auth()->user()->name }}
-                        </strong>
-
-                        <span>
-                            Administrator · IntanMitha Collection
-                        </span>
-
-                    </div>
-
-                </div>
-
-                <div class="logout-modal-actions">
-
-                    <button
-                        type="button"
-                        class="logout-cancel-button"
-                        id="cancelLogout"
-                    >
-                        Batal
-                    </button>
-
-                    <button
-                        type="button"
-                        class="logout-confirm-button"
-                        id="confirmLogout"
-                    >
-                        <span>Ya, Keluar</span>
-                        <span class="logout-confirm-arrow">›</span>
-                    </button>
-
-                </div>
-
-                <p class="logout-modal-note">
-                    Sesi Anda akan ditutup dengan aman.
-                </p>
+                <button
+                    type="button"
+                    class="logout-confirm-button"
+                    id="confirmLogout"
+                >
+                    <span>Ya, Keluar</span>
+                    <span class="logout-confirm-arrow">›</span>
+                </button>
 
             </div>
+
+            <p class="logout-modal-note">
+                Sesi Anda akan ditutup dengan aman.
+            </p>
+
         </div>
+    </div>
 
-        <script>
-            document.addEventListener('DOMContentLoaded', function () {
 
-                /*
-                |--------------------------------------------------------------------------
-                | Mobile Sidebar
-                |--------------------------------------------------------------------------
-                */
+    {{-- =========================
+         JAVASCRIPT
+    ========================== --}}
 
-                const mobileMenuButton =
-                    document.getElementById('mobileMenuButton');
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
 
-                const sidebar =
-                    document.getElementById('sidebar');
+            /*
+            |--------------------------------------------------------------------------
+            | Mobile Sidebar
+            |--------------------------------------------------------------------------
+            */
 
-                if (mobileMenuButton && sidebar) {
-                    mobileMenuButton.addEventListener('click', function () {
-                        sidebar.classList.toggle('show');
-                    });
+            const mobileMenuButton =
+                document.getElementById('mobileMenuButton');
+
+            const sidebar =
+                document.getElementById('sidebar');
+
+            if (mobileMenuButton && sidebar) {
+                mobileMenuButton.addEventListener('click', function () {
+                    sidebar.classList.toggle('show');
+                });
+            }
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Logout Confirmation Modal
+            |--------------------------------------------------------------------------
+            */
+
+            const logoutModal =
+                document.getElementById('logoutModal');
+
+            const openLogoutModal =
+                document.getElementById('openLogoutModal');
+
+            const closeLogoutModal =
+                document.getElementById('closeLogoutModal');
+
+            const cancelLogout =
+                document.getElementById('cancelLogout');
+
+            const confirmLogout =
+                document.getElementById('confirmLogout');
+
+            const logoutForm =
+                document.getElementById('logoutForm');
+
+
+            function showLogoutModal() {
+                if (!logoutModal) {
+                    return;
                 }
 
+                logoutModal.classList.add('show');
 
-                /*
-                |--------------------------------------------------------------------------
-                | Logout Confirmation Modal
-                |--------------------------------------------------------------------------
-                */
+                logoutModal.setAttribute(
+                    'aria-hidden',
+                    'false'
+                );
 
-                const logoutModal =
-                    document.getElementById('logoutModal');
+                document.body.classList.add(
+                    'logout-modal-open'
+                );
 
-                const openLogoutModal =
-                    document.getElementById('openLogoutModal');
-
-                const closeLogoutModal =
-                    document.getElementById('closeLogoutModal');
-
-                const cancelLogout =
-                    document.getElementById('cancelLogout');
-
-                const confirmLogout =
-                    document.getElementById('confirmLogout');
-
-                const logoutForm =
-                    document.getElementById('logoutForm');
-
-
-                function showLogoutModal() {
-                    if (!logoutModal) {
-                        return;
+                setTimeout(function () {
+                    if (cancelLogout) {
+                        cancelLogout.focus();
                     }
+                }, 100);
+            }
 
-                    logoutModal.classList.add('show');
 
-                    logoutModal.setAttribute(
-                        'aria-hidden',
-                        'false'
-                    );
-
-                    document.body.classList.add(
-                        'logout-modal-open'
-                    );
-
-                    setTimeout(function () {
-                        if (cancelLogout) {
-                            cancelLogout.focus();
-                        }
-                    }, 100);
+            function hideLogoutModal() {
+                if (!logoutModal) {
+                    return;
                 }
 
+                logoutModal.classList.remove('show');
 
-                function hideLogoutModal() {
-                    if (!logoutModal) {
-                        return;
-                    }
+                logoutModal.setAttribute(
+                    'aria-hidden',
+                    'true'
+                );
 
-                    logoutModal.classList.remove('show');
-
-                    logoutModal.setAttribute(
-                        'aria-hidden',
-                        'true'
-                    );
-
-                    document.body.classList.remove(
-                        'logout-modal-open'
-                    );
-
-                    if (openLogoutModal) {
-                        openLogoutModal.focus();
-                    }
-                }
-
+                document.body.classList.remove(
+                    'logout-modal-open'
+                );
 
                 if (openLogoutModal) {
-                    openLogoutModal.addEventListener(
-                        'click',
-                        showLogoutModal
-                    );
+                    openLogoutModal.focus();
                 }
+            }
 
 
-                if (closeLogoutModal) {
-                    closeLogoutModal.addEventListener(
-                        'click',
-                        hideLogoutModal
-                    );
-                }
+            if (openLogoutModal) {
+                openLogoutModal.addEventListener(
+                    'click',
+                    showLogoutModal
+                );
+            }
 
 
-                if (cancelLogout) {
-                    cancelLogout.addEventListener(
-                        'click',
-                        hideLogoutModal
-                    );
-                }
+            if (closeLogoutModal) {
+                closeLogoutModal.addEventListener(
+                    'click',
+                    hideLogoutModal
+                );
+            }
 
 
-                /*
-                | Klik area gelap di luar modal = batal
-                */
-                if (logoutModal) {
-                    logoutModal.addEventListener(
-                        'click',
-                        function (event) {
-
-                            if (event.target === logoutModal) {
-                                hideLogoutModal();
-                            }
-
-                        }
-                    );
-                }
+            if (cancelLogout) {
+                cancelLogout.addEventListener(
+                    'click',
+                    hideLogoutModal
+                );
+            }
 
 
-                /*
-                | Tombol ESC = batal
-                */
-                document.addEventListener(
-                    'keydown',
+            /*
+            | Klik area gelap di luar modal = batal
+            */
+            if (logoutModal) {
+                logoutModal.addEventListener(
+                    'click',
                     function (event) {
 
-                        if (
-                            event.key === 'Escape' &&
-                            logoutModal &&
-                            logoutModal.classList.contains('show')
-                        ) {
+                        if (event.target === logoutModal) {
                             hideLogoutModal();
                         }
 
                     }
                 );
+            }
 
 
-                /*
-                | Konfirmasi logout
-                */
-                if (confirmLogout && logoutForm) {
-                    confirmLogout.addEventListener(
-                        'click',
-                        function () {
+            /*
+            | Tombol ESC = batal
+            */
+            document.addEventListener(
+                'keydown',
+                function (event) {
 
-                            confirmLogout.disabled = true;
+                    if (
+                        event.key === 'Escape' &&
+                        logoutModal &&
+                        logoutModal.classList.contains('show')
+                    ) {
+                        hideLogoutModal();
+                    }
 
-                            confirmLogout.innerHTML =
-                                '<span>Keluar...</span>';
-
-                            logoutForm.submit();
-
-                        }
-                    );
                 }
+            );
 
-            });
-        </script>
+
+            /*
+            | Konfirmasi logout
+            */
+            if (confirmLogout && logoutForm) {
+                confirmLogout.addEventListener(
+                    'click',
+                    function () {
+
+                        confirmLogout.disabled = true;
+
+                        confirmLogout.innerHTML =
+                            '<span>Keluar...</span>';
+
+                        logoutForm.submit();
+
+                    }
+                );
+            }
+
+        });
+    </script>
 
     @stack('scripts')
 

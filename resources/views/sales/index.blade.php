@@ -2,7 +2,9 @@
 
 @section('title', 'Transaksi Penjualan | InoMitha')
 @section('page-title', 'Transaksi Penjualan')
-@section('page-subtitle', 'Kelola seluruh transaksi penjualan IntanMitha Collection')
+@section('page-subtitle', auth()->user()->isAdmin()
+    ? 'Kelola seluruh transaksi penjualan IntanMitha Collection'
+    : 'Kelola transaksi penjualan yang kamu lakukan')
 
 @push('styles')
 <style>
@@ -798,10 +800,17 @@
             <h1>Transaksi Penjualan</h1>
 
             <p>
-                Kelola transaksi penjualan IntanMitha Collection
-                secara terintegrasi dengan data pelanggan, produk,
-                dan persediaan. Setiap transaksi yang berhasil akan
-                memperbarui stok produk secara otomatis.
+                @if (auth()->user()->isAdmin())
+                    Kelola seluruh transaksi penjualan IntanMitha Collection
+                    secara terintegrasi dengan data pelanggan, produk,
+                    dan persediaan. Setiap transaksi yang berhasil akan
+                    memperbarui stok produk secara otomatis.
+                @else
+                    Kelola transaksi penjualan yang kamu lakukan,
+                    mulai dari pencatatan pelanggan, pemilihan produk,
+                    hingga penyelesaian transaksi. Stok produk akan
+                    diperbarui secara otomatis setelah transaksi berhasil.
+                @endif
             </p>
 
         </div>
@@ -850,7 +859,9 @@
             </strong>
 
             <span class="summary-note">
-                Dari seluruh transaksi selesai
+                {{ auth()->user()->isAdmin()
+                    ? 'Dari seluruh transaksi selesai'
+                    : 'Dari transaksi selesai milikmu' }}
             </span>
 
         </div>
@@ -957,7 +968,9 @@
                     <h3>Daftar Transaksi</h3>
 
                     <p>
-                        Transaksi terbaru ditampilkan terlebih dahulu.
+                        {{ auth()->user()->isAdmin()
+                            ? 'Seluruh transaksi terbaru ditampilkan terlebih dahulu.'
+                            : 'Transaksi yang kamu lakukan ditampilkan terlebih dahulu.' }}
                     </p>
 
                 </div>
@@ -988,7 +1001,9 @@
                         name="search"
                         value="{{ $search }}"
                         class="filter-control"
-                        placeholder="Cari invoice, pelanggan, atau kasir..."
+                        placeholder="{{ auth()->user()->isAdmin()
+                            ? 'Cari invoice, pelanggan, atau kasir...'
+                            : 'Cari invoice atau pelanggan...' }}"
                     >
 
                 </div>

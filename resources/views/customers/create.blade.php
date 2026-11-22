@@ -12,10 +12,6 @@
         margin: 0 auto;
     }
 
-    /* =========================================================
-       BREADCRUMB
-    ========================================================= */
-
     .breadcrumb-custom {
         display: flex;
         align-items: center;
@@ -39,10 +35,6 @@
         color: #c5b6bd;
     }
 
-    /* =========================================================
-       HERO
-    ========================================================= */
-
     .form-hero {
         position: relative;
         overflow: hidden;
@@ -56,18 +48,9 @@
         border-radius: 22px;
         color: #ffffff;
         background:
-            radial-gradient(
-                circle at 88% 15%,
-                rgba(255, 255, 255, 0.15),
-                transparent 25%
-            ),
-            linear-gradient(
-                135deg,
-                #5b3348 0%,
-                #82405e 52%,
-                #b45d80 100%
-            );
-        box-shadow: 0 16px 40px rgba(89, 48, 68, 0.15);
+            radial-gradient(circle at 88% 15%, rgba(255,255,255,.15), transparent 25%),
+            linear-gradient(135deg, #5b3348 0%, #82405e 52%, #b45d80 100%);
+        box-shadow: 0 16px 40px rgba(89,48,68,.15);
     }
 
     .form-hero::before {
@@ -77,7 +60,7 @@
         height: 190px;
         top: -120px;
         right: 105px;
-        border: 30px solid rgba(255, 255, 255, 0.055);
+        border: 30px solid rgba(255,255,255,.055);
         border-radius: 50%;
     }
 
@@ -89,7 +72,7 @@
         right: -45px;
         bottom: -80px;
         border-radius: 50%;
-        background: rgba(255, 255, 255, 0.07);
+        background: rgba(255,255,255,.07);
     }
 
     .hero-copy {
@@ -104,12 +87,12 @@
         gap: 8px;
         margin-bottom: 13px;
         padding: 7px 11px;
-        border: 1px solid rgba(255, 255, 255, 0.18);
+        border: 1px solid rgba(255,255,255,.18);
         border-radius: 30px;
-        background: rgba(255, 255, 255, 0.09);
+        background: rgba(255,255,255,.09);
         font-size: 9px;
         font-weight: 700;
-        letter-spacing: 0.8px;
+        letter-spacing: .8px;
         text-transform: uppercase;
     }
 
@@ -118,7 +101,7 @@
         height: 7px;
         border-radius: 50%;
         background: #f7d4e1;
-        box-shadow: 0 0 0 4px rgba(247, 212, 225, 0.12);
+        box-shadow: 0 0 0 4px rgba(247,212,225,.12);
     }
 
     .form-hero h1 {
@@ -143,9 +126,9 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        border: 1px solid rgba(255, 255, 255, 0.15);
+        border: 1px solid rgba(255,255,255,.15);
         border-radius: 25px;
-        background: rgba(255, 255, 255, 0.09);
+        background: rgba(255,255,255,.09);
         font-size: 35px;
         transform: rotate(5deg);
     }
@@ -154,13 +137,9 @@
         transform: rotate(-5deg);
     }
 
-    /* =========================================================
-       LAYOUT
-    ========================================================= */
-
     .form-layout {
         display: grid;
-        grid-template-columns: minmax(0, 1.65fr) minmax(260px, 0.7fr);
+        grid-template-columns: minmax(0,1.65fr) minmax(260px,.7fr);
         gap: 20px;
         align-items: start;
     }
@@ -170,12 +149,8 @@
         border: 1px solid #eee2e7;
         border-radius: 19px;
         background: #ffffff;
-        box-shadow: 0 9px 30px rgba(80, 46, 62, 0.05);
+        box-shadow: 0 9px 30px rgba(80,46,62,.05);
     }
-
-    /* =========================================================
-       FORM CARD
-    ========================================================= */
 
     .form-card-header {
         display: flex;
@@ -213,10 +188,6 @@
         padding: 25px 23px;
     }
 
-    /* =========================================================
-       FORM
-    ========================================================= */
-
     .form-section-title {
         display: flex;
         align-items: center;
@@ -241,7 +212,7 @@
 
     .form-grid {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(2,minmax(0,1fr));
         gap: 18px;
     }
 
@@ -300,10 +271,7 @@
         color: #604050;
         background: #fefcfd;
         font-size: 10px;
-        transition:
-            border-color 0.2s,
-            box-shadow 0.2s,
-            background 0.2s;
+        transition: .2s;
     }
 
     .form-control-custom::placeholder {
@@ -313,12 +281,16 @@
     .form-control-custom:focus {
         border-color: #c47c98;
         background: #ffffff;
-        box-shadow: 0 0 0 3px rgba(143, 70, 103, 0.07);
+        box-shadow: 0 0 0 3px rgba(143,70,103,.07);
     }
 
     .form-control-custom.is-invalid {
         border-color: #d77b8d;
         background: #fffafb;
+    }
+
+    select.form-control-custom {
+        cursor: pointer;
     }
 
     textarea.form-control-custom {
@@ -350,10 +322,6 @@
         margin: 25px 0;
         background: #f1e7eb;
     }
-
-    /* =========================================================
-       ERROR SUMMARY
-    ========================================================= */
 
     .validation-alert {
         display: flex;
@@ -391,10 +359,6 @@
         line-height: 1.6;
     }
 
-    /* =========================================================
-       ACTION BUTTONS
-    ========================================================= */
-
     .form-actions {
         display: flex;
         align-items: center;
@@ -418,7 +382,7 @@
         font-size: 10px;
         font-weight: 700;
         cursor: pointer;
-        transition: 0.2s;
+        transition: .2s;
     }
 
     .btn-cancel {
@@ -435,22 +399,14 @@
     .btn-save {
         border: 1px solid #8f4667;
         color: #ffffff;
-        background: linear-gradient(
-            135deg,
-            #8f4667,
-            #a95476
-        );
-        box-shadow: 0 7px 17px rgba(143, 70, 103, 0.17);
+        background: linear-gradient(135deg,#8f4667,#a95476);
+        box-shadow: 0 7px 17px rgba(143,70,103,.17);
     }
 
     .btn-save:hover {
         transform: translateY(-1px);
-        box-shadow: 0 10px 21px rgba(143, 70, 103, 0.23);
+        box-shadow: 0 10px 21px rgba(143,70,103,.23);
     }
-
-    /* =========================================================
-       RIGHT SIDE INFORMATION
-    ========================================================= */
 
     .information-card {
         overflow: hidden;
@@ -459,11 +415,7 @@
     .information-header {
         padding: 20px;
         color: #ffffff;
-        background: linear-gradient(
-            135deg,
-            #6a394f,
-            #914866
-        );
+        background: linear-gradient(135deg,#6a394f,#914866);
     }
 
     .information-header-icon {
@@ -473,9 +425,9 @@
         align-items: center;
         justify-content: center;
         margin-bottom: 13px;
-        border: 1px solid rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255,255,255,.14);
         border-radius: 11px;
-        background: rgba(255, 255, 255, 0.10);
+        background: rgba(255,255,255,.10);
         font-size: 17px;
     }
 
@@ -535,10 +487,6 @@
         line-height: 1.6;
     }
 
-    /* =========================================================
-       CODE PREVIEW
-    ========================================================= */
-
     .code-preview-card {
         margin-top: 17px;
         padding: 17px;
@@ -553,7 +501,7 @@
         color: #9d8490;
         font-size: 8px;
         font-weight: 700;
-        letter-spacing: 0.5px;
+        letter-spacing: .5px;
         text-transform: uppercase;
     }
 
@@ -578,10 +526,6 @@
         font-size: 8px;
         font-weight: 700;
     }
-
-    /* =========================================================
-       RESPONSIVE
-    ========================================================= */
 
     @media (max-width: 950px) {
         .form-layout {
@@ -624,44 +568,19 @@
 </style>
 @endpush
 
-
 @section('content')
-
 <div class="customer-form-page">
 
-    {{-- =====================================================
-         BREADCRUMB
-    ====================================================== --}}
-
     <div class="breadcrumb-custom">
-
-        <a href="{{ route('dashboard') }}">
-            Dashboard
-        </a>
-
+        <a href="{{ route('dashboard') }}">Dashboard</a>
         <span class="breadcrumb-separator">/</span>
-
-        <a href="{{ route('customers.index') }}">
-            Pelanggan
-        </a>
-
+        <a href="{{ route('customers.index') }}">Pelanggan</a>
         <span class="breadcrumb-separator">/</span>
-
-        <span>
-            Tambah Pelanggan
-        </span>
-
+        <span>Tambah Pelanggan</span>
     </div>
 
-
-    {{-- =====================================================
-         HERO
-    ====================================================== --}}
-
     <section class="form-hero">
-
         <div class="hero-copy">
-
             <div class="hero-label">
                 <span class="hero-dot"></span>
                 Customer Relationship Management
@@ -674,111 +593,60 @@
                 pelanggan baru ke dalam CRM InoMitha. Data ini nantinya
                 dapat terhubung dengan riwayat transaksi pelanggan.
             </p>
-
         </div>
 
         <div class="hero-icon">
             <span>♙+</span>
         </div>
-
     </section>
 
-
-    {{-- =====================================================
-         FORM LAYOUT
-    ====================================================== --}}
-
     <div class="form-layout">
-
-        {{-- =================================================
-             LEFT - FORM
-        ================================================== --}}
 
         <section class="form-card">
 
             <div class="form-card-header">
-
-                <div class="header-icon">
-                    ✦
-                </div>
+                <div class="header-icon">✦</div>
 
                 <div>
                     <h3>Informasi Pelanggan</h3>
-                    <p>
-                        Masukkan data pelanggan dengan lengkap dan benar.
-                    </p>
+                    <p>Masukkan data pelanggan dengan lengkap dan benar.</p>
                 </div>
-
             </div>
 
-
-            <form
-                action="{{ route('customers.store') }}"
-                method="POST"
-            >
-
+            <form action="{{ route('customers.store') }}" method="POST">
                 @csrf
 
                 <div class="form-card-body">
 
-                    {{-- VALIDATION SUMMARY --}}
-
                     @if ($errors->any())
-
                         <div class="validation-alert">
-
-                            <div class="validation-alert-icon">
-                                !
-                            </div>
+                            <div class="validation-alert-icon">!</div>
 
                             <div>
                                 <h4>Data belum dapat disimpan</h4>
-
                                 <p>
                                     Periksa kembali kolom yang ditandai
                                     dan pastikan data yang dimasukkan sudah benar.
                                 </p>
                             </div>
-
                         </div>
-
                     @endif
 
-
-                    {{-- =====================================
-                         PERSONAL INFORMATION
-                    ====================================== --}}
-
                     <div class="form-section-title">
-
-                        <span class="section-number">
-                            01
-                        </span>
-
+                        <span class="section-number">01</span>
                         Identitas Pelanggan
-
                     </div>
-
 
                     <div class="form-grid">
 
-                        {{-- NAME --}}
-
                         <div class="form-group">
-
-                            <label
-                                for="name"
-                                class="form-label"
-                            >
+                            <label for="name" class="form-label">
                                 Nama Pelanggan
                                 <span class="required">*</span>
                             </label>
 
                             <div class="input-wrapper">
-
-                                <span class="input-icon">
-                                    ♙
-                                </span>
+                                <span class="input-icon">♙</span>
 
                                 <input
                                     type="text"
@@ -791,43 +659,25 @@
                                     autocomplete="off"
                                     required
                                 >
-
                             </div>
 
                             @error('name')
-                                <div class="error-message">
-                                    <span>!</span>
-                                    {{ $message }}
-                                </div>
+                                <div class="error-message">! {{ $message }}</div>
                             @enderror
 
                             <div class="field-help">
                                 Masukkan nama lengkap pelanggan.
                             </div>
-
                         </div>
 
-
-                        {{-- PHONE --}}
-
                         <div class="form-group">
-
-                            <label
-                                for="phone"
-                                class="form-label"
-                            >
+                            <label for="phone" class="form-label">
                                 Nomor Telepon
-
-                                <span class="optional">
-                                    Opsional
-                                </span>
+                                <span class="optional">Opsional</span>
                             </label>
 
                             <div class="input-wrapper">
-
-                                <span class="input-icon">
-                                    ☎
-                                </span>
+                                <span class="input-icon">☎</span>
 
                                 <input
                                     type="text"
@@ -839,65 +689,36 @@
                                     maxlength="30"
                                     autocomplete="off"
                                 >
-
                             </div>
 
                             @error('phone')
-                                <div class="error-message">
-                                    <span>!</span>
-                                    {{ $message }}
-                                </div>
+                                <div class="error-message">! {{ $message }}</div>
                             @enderror
 
                             <div class="field-help">
                                 Nomor yang dapat digunakan untuk menghubungi pelanggan.
                             </div>
-
                         </div>
 
                     </div>
 
-
                     <div class="form-divider"></div>
 
-
-                    {{-- =====================================
-                         CONTACT INFORMATION
-                    ====================================== --}}
-
                     <div class="form-section-title">
-
-                        <span class="section-number">
-                            02
-                        </span>
-
+                        <span class="section-number">02</span>
                         Informasi Kontak
-
                     </div>
-
 
                     <div class="form-grid">
 
-                        {{-- EMAIL --}}
-
                         <div class="form-group full">
-
-                            <label
-                                for="email"
-                                class="form-label"
-                            >
+                            <label for="email" class="form-label">
                                 Email Pelanggan
-
-                                <span class="optional">
-                                    Opsional
-                                </span>
+                                <span class="optional">Opsional</span>
                             </label>
 
                             <div class="input-wrapper">
-
-                                <span class="input-icon">
-                                    @
-                                </span>
+                                <span class="input-icon">@</span>
 
                                 <input
                                     type="email"
@@ -909,36 +730,21 @@
                                     maxlength="255"
                                     autocomplete="off"
                                 >
-
                             </div>
 
                             @error('email')
-                                <div class="error-message">
-                                    <span>!</span>
-                                    {{ $message }}
-                                </div>
+                                <div class="error-message">! {{ $message }}</div>
                             @enderror
 
                             <div class="field-help">
                                 Email dapat digunakan sebagai informasi kontak tambahan.
                             </div>
-
                         </div>
 
-
-                        {{-- ADDRESS --}}
-
                         <div class="form-group full">
-
-                            <label
-                                for="address"
-                                class="form-label"
-                            >
+                            <label for="address" class="form-label">
                                 Alamat Pelanggan
-
-                                <span class="optional">
-                                    Opsional
-                                </span>
+                                <span class="optional">Opsional</span>
                             </label>
 
                             <textarea
@@ -950,65 +756,79 @@
                             >{{ old('address') }}</textarea>
 
                             @error('address')
-                                <div class="error-message">
-                                    <span>!</span>
-                                    {{ $message }}
-                                </div>
+                                <div class="error-message">! {{ $message }}</div>
                             @enderror
 
                             <div class="field-help">
                                 Tuliskan alamat pelanggan apabila tersedia.
                             </div>
-
                         </div>
 
                     </div>
 
+                    <div class="form-divider"></div>
+
+                    <div class="form-section-title">
+                        <span class="section-number">03</span>
+                        Status Keanggotaan
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group full">
+                            <label for="membership_status" class="form-label">
+                                Status Pelanggan
+                                <span class="required">*</span>
+                            </label>
+
+                            <select
+                                id="membership_status"
+                                name="membership_status"
+                                class="form-control-custom @error('membership_status') is-invalid @enderror"
+                                required
+                            >
+                                <option value="non_member"
+                                    {{ old('membership_status', 'non_member') === 'non_member' ? 'selected' : '' }}>
+                                    Non-Member
+                                </option>
+
+                                <option value="member"
+                                    {{ old('membership_status') === 'member' ? 'selected' : '' }}>
+                                    Member
+                                </option>
+                            </select>
+
+                            @error('membership_status')
+                                <div class="error-message">! {{ $message }}</div>
+                            @enderror
+
+                            <div class="field-help">
+                                Pilih Member jika pelanggan sudah terdaftar sebagai anggota.
+                                Jika belum, pilih Non-Member.
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
 
-
-                {{-- =========================================
-                     ACTIONS
-                ========================================== --}}
-
                 <div class="form-actions">
-
-                    <a
-                        href="{{ route('customers.index') }}"
-                        class="btn-cancel"
-                    >
-                        ←
-                        Kembali
+                    <a href="{{ route('customers.index') }}" class="btn-cancel">
+                        ← Kembali
                     </a>
 
-                    <button
-                        type="submit"
-                        class="btn-save"
-                    >
+                    <button type="submit" class="btn-save">
                         <span>✓</span>
                         Simpan Pelanggan
                     </button>
-
                 </div>
 
             </form>
-
         </section>
 
-
-        {{-- =================================================
-             RIGHT - INFORMATION
-        ================================================== --}}
-
         <aside>
-
             <section class="information-card">
 
                 <div class="information-header">
-
-                    <div class="information-header-icon">
-                        ✦
-                    </div>
+                    <div class="information-header-icon">✦</div>
 
                     <h3>CRM InoMitha</h3>
 
@@ -1016,96 +836,74 @@
                         Data pelanggan menjadi dasar pengelolaan hubungan
                         pelanggan dan histori pembelian di IntanMitha Collection.
                     </p>
-
                 </div>
-
 
                 <div class="information-body">
 
                     <div class="information-item">
-
-                        <div class="information-number">
-                            01
-                        </div>
+                        <div class="information-number">01</div>
 
                         <div>
                             <h4>Kode Otomatis</h4>
-
                             <p>
                                 Kode pelanggan dibuat otomatis oleh sistem,
                                 sehingga tidak perlu dimasukkan secara manual.
                             </p>
                         </div>
-
                     </div>
 
-
                     <div class="information-item">
-
-                        <div class="information-number">
-                            02
-                        </div>
+                        <div class="information-number">02</div>
 
                         <div>
                             <h4>Informasi Fleksibel</h4>
-
                             <p>
                                 Hanya nama pelanggan yang wajib diisi.
                                 Telepon, email, dan alamat dapat dilengkapi
                                 apabila informasinya tersedia.
                             </p>
                         </div>
-
                     </div>
 
+                    <div class="information-item">
+                        <div class="information-number">03</div>
+
+                        <div>
+                            <h4>Status Keanggotaan</h4>
+                            <p>
+                                Pelanggan dapat dicatat sebagai Member atau
+                                Non-Member sesuai status keanggotaannya.
+                            </p>
+                        </div>
+                    </div>
 
                     <div class="information-item">
-
-                        <div class="information-number">
-                            03
-                        </div>
+                        <div class="information-number">04</div>
 
                         <div>
                             <h4>Terhubung Transaksi</h4>
-
                             <p>
-                                Setelah modul penjualan selesai, setiap
-                                transaksi dapat dikaitkan dengan pelanggan
-                                untuk membentuk riwayat pembelian.
+                                Profil pelanggan dapat dihubungkan dengan
+                                transaksi agar riwayat pembelian tersimpan.
                             </p>
                         </div>
-
                     </div>
 
-
                     <div class="code-preview-card">
-
                         <span class="code-preview-label">
                             Format Kode Pelanggan
                         </span>
 
                         <div class="code-preview-value">
-
-                            <strong>
-                                CUST001
-                            </strong>
-
-                            <span class="automatic-badge">
-                                OTOMATIS
-                            </span>
-
+                            <strong>CUST001</strong>
+                            <span class="automatic-badge">OTOMATIS</span>
                         </div>
-
                     </div>
 
                 </div>
-
             </section>
-
         </aside>
 
     </div>
-
 </div>
-
 @endsection

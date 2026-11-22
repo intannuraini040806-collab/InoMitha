@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\Customer;
 use App\Models\Product;
 use App\Models\Sale;
@@ -18,25 +19,11 @@ class SaleController extends Controller
      */
     public function index(Request $request)
     {
-        /*
-        |--------------------------------------------------------------------------
-        | Nilai Filter
-        |--------------------------------------------------------------------------
-        |
-        | Semua variabel dibuat dari awal supaya selalu tersedia
-        | di halaman sales.index, meskipun filter belum digunakan.
-        |
-        */
         $search = $request->input('search', '');
         $status = $request->input('status', '');
         $dateFrom = $request->input('date_from', '');
         $dateTo = $request->input('date_to', '');
 
-        /*
-        |--------------------------------------------------------------------------
-        | Query Utama
-        |--------------------------------------------------------------------------
-        */
         $query = Sale::query()
             ->with([
                 'customer',
@@ -50,19 +37,15 @@ class SaleController extends Controller
         |--------------------------------------------------------------------------
         */
         if ($search !== '') {
-
             $query->where(function ($q) use ($search) {
-
                 $q->where(
                     'invoice_number',
                     'like',
                     "%{$search}%"
                 )
-
                 ->orWhereHas(
                     'customer',
                     function ($customerQuery) use ($search) {
-
                         $customerQuery
                             ->where(
                                 'name',
@@ -74,25 +57,19 @@ class SaleController extends Controller
                                 'like',
                                 "%{$search}%"
                             );
-
                     }
                 )
-
                 ->orWhereHas(
                     'user',
                     function ($userQuery) use ($search) {
-
                         $userQuery->where(
                             'name',
                             'like',
                             "%{$search}%"
                         );
-
                     }
                 );
-
             });
-
         }
 
         /*
@@ -101,42 +78,28 @@ class SaleController extends Controller
         |--------------------------------------------------------------------------
         */
         if ($status !== '') {
-
-            $query->where(
-                'status',
-                $status
-            );
-
+            $query->where('status', $status);
         }
 
         /*
         |--------------------------------------------------------------------------
-        | Filter Tanggal Mulai
+        | Filter Tanggal
         |--------------------------------------------------------------------------
         */
         if ($dateFrom !== '') {
-
             $query->whereDate(
                 'sale_date',
                 '>=',
                 $dateFrom
             );
-
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Filter Tanggal Akhir
-        |--------------------------------------------------------------------------
-        */
         if ($dateTo !== '') {
-
             $query->whereDate(
                 'sale_date',
                 '<=',
                 $dateTo
             );
-
         }
 
         /*
@@ -151,59 +114,29 @@ class SaleController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Statistik Semua Penjualan Berhasil
+        | Statistik Penjualan
         |--------------------------------------------------------------------------
-        |
-        | Transaksi dengan status cancelled tidak dihitung sebagai
-        | transaksi penjualan yang berhasil.
-        |
         */
-        $totalTransactions = Sale::query()
-            ->where(
-                'status',
-                'completed'
-            )
+        $statisticsQuery = Sale::query();
+
+        $totalTransactions = (clone $statisticsQuery)
+            ->where('status', 'completed')
             ->count();
 
-        $totalSales = Sale::query()
-            ->where(
-                'status',
-                'completed'
-            )
+        $totalSales = (clone $statisticsQuery)
+            ->where('status', 'completed')
             ->sum('total_amount');
 
-        /*
-        |--------------------------------------------------------------------------
-        | Statistik Penjualan Hari Ini
-        |--------------------------------------------------------------------------
-        */
-        $todayTransactions = Sale::query()
-            ->where(
-                'status',
-                'completed'
-            )
-            ->whereDate(
-                'sale_date',
-                today()
-            )
+        $todayTransactions = (clone $statisticsQuery)
+            ->where('status', 'completed')
+            ->whereDate('sale_date', today())
             ->count();
 
-        $todaySales = Sale::query()
-            ->where(
-                'status',
-                'completed'
-            )
-            ->whereDate(
-                'sale_date',
-                today()
-            )
+        $todaySales = (clone $statisticsQuery)
+            ->where('status', 'completed')
+            ->whereDate('sale_date', today())
             ->sum('total_amount');
 
-        /*
-        |--------------------------------------------------------------------------
-        | Kirim Semua Data ke View
-        |--------------------------------------------------------------------------
-        */
         return view(
             'sales.index',
             compact(
@@ -237,8 +170,7 @@ class SaleController extends Controller
             ->orderBy('name')
             ->get();
 
-        $invoicePreview =
-            $this->generateInvoiceNumber();
+        $invoicePreview = $this->generateInvoiceNumber();
 
         return view(
             'sales.create',
@@ -256,6 +188,11 @@ class SaleController extends Controller
      */
     public function store(Request $request)
     {
+        /*
+        |--------------------------------------------------------------------------
+        | Validasi Data Transaksi dan Pembayaran
+        |--------------------------------------------------------------------------
+        */
         $validated = $request->validate(
             [
                 'customer_id' => [
@@ -283,6 +220,22 @@ class SaleController extends Controller
                     'required',
                     'integer',
                     'min:1',
+                ],
+
+                'payment_method' => [
+                    'required',
+                    'in:cash,qris',
+                ],
+
+                'paid_amount' => [
+                    'required_if:payment_method,cash',
+                    'nullable',
+                    'numeric',
+                    'min:0',
+                ],
+
+                'qris_confirmed' => [
+                    'accepted_if:payment_method,qris',
                 ],
             ],
             [
@@ -315,17 +268,31 @@ class SaleController extends Controller
 
                 'products.*.quantity.min' =>
                     'Jumlah produk minimal 1.',
+
+                'payment_method.required' =>
+                    'Metode pembayaran wajib dipilih.',
+
+                'payment_method.in' =>
+                    'Metode pembayaran tidak valid.',
+
+                'paid_amount.required_if' =>
+                    'Uang yang diterima wajib diisi untuk pembayaran tunai.',
+
+                'paid_amount.numeric' =>
+                    'Uang yang diterima harus berupa angka.',
+
+                'paid_amount.min' =>
+                    'Uang yang diterima tidak boleh kurang dari nol.',
+
+                'qris_confirmed.accepted_if' =>
+                    'Pembayaran QRIS harus dikonfirmasi berhasil terlebih dahulu.',
             ]
         );
 
         /*
         |--------------------------------------------------------------------------
-        | Gabungkan produk yang sama
+        | Gabungkan Produk yang Sama
         |--------------------------------------------------------------------------
-        |
-        | Ini menjadi pengamanan tambahan apabila produk yang sama
-        | dikirim lebih dari satu kali dari frontend.
-        |
         */
         $items = collect($validated['products'])
             ->groupBy('product_id')
@@ -337,14 +304,182 @@ class SaleController extends Controller
             })
             ->values();
 
+        /*
+        |--------------------------------------------------------------------------
+        | Proses Transaksi dalam Database Transaction
+        |--------------------------------------------------------------------------
+        */
         $sale = DB::transaction(
-            function () use (
-                $validated,
-                $items
-            ) {
+            function () use ($validated, $items, $request) {
+
+                $userId = $request->user()->id;
+
                 /*
                 |--------------------------------------------------------------------------
-                | Buat transaksi
+                | Ambil dan Kunci Data Pelanggan
+                |--------------------------------------------------------------------------
+                */
+                $customer = null;
+
+                if (!empty($validated['customer_id'])) {
+                    $customer = Customer::query()
+                        ->lockForUpdate()
+                        ->findOrFail($validated['customer_id']);
+                }
+
+                // Tentukan apakah pelanggan merupakan Member.
+                $isMember = $customer
+                    && $customer->membership_status === 'member';
+
+                /*
+                |--------------------------------------------------------------------------
+                | Periksa Produk dan Hitung Subtotal
+                |--------------------------------------------------------------------------
+                |
+                | Pada tahap ini stok belum dikurangi dan transaksi belum dibuat.
+                | Semua produk dikunci agar stok tidak berubah saat diproses.
+                |
+                */
+                $processedItems = [];
+                $grandTotalCents = 0;
+
+                foreach ($items as $item) {
+                    $product = Product::query()
+                        ->lockForUpdate()
+                        ->findOrFail($item['product_id']);
+
+                    // Pastikan produk masih aktif.
+                    if (!$product->is_active) {
+                        throw ValidationException::withMessages([
+                            'products' =>
+                                "Produk {$product->name} sedang tidak aktif.",
+                        ]);
+                    }
+
+                    // Pastikan stok mencukupi.
+                    if ($item['quantity'] > $product->stock) {
+                        throw ValidationException::withMessages([
+                            'products' =>
+                                "Stok produk {$product->name} tidak mencukupi. "
+                                . "Stok tersedia: {$product->stock}.",
+                        ]);
+                    }
+
+                    // Harga selalu diambil dari database.
+                    $unitPrice = round(
+                        (float) $product->price,
+                        2
+                    );
+
+                    $subtotal = round(
+                        $unitPrice * $item['quantity'],
+                        2
+                    );
+
+                    $subtotalCents = (int) round(
+                        $subtotal * 100
+                    );
+
+                    $grandTotalCents += $subtotalCents;
+
+                    $processedItems[] = [
+                        'product' => $product,
+                        'quantity' => $item['quantity'],
+                        'unit_price' => $unitPrice,
+                        'subtotal' => $subtotal,
+                    ];
+                }
+
+                /*
+                |--------------------------------------------------------------------------
+                | Hitung Subtotal, Diskon Member, dan Total Pembayaran
+                |--------------------------------------------------------------------------
+                */
+                $subtotalAmount = $grandTotalCents / 100;
+
+                // Member mendapatkan diskon sebesar 5%.
+                $discountCents = 0;
+
+                if ($isMember) {
+                    $discountCents = (int) round(
+                        $grandTotalCents * 5 / 100
+                    );
+                }
+
+                // Total setelah diskon.
+                $totalCents = $grandTotalCents - $discountCents;
+
+                $discountAmount = $discountCents / 100;
+                $grandTotal = $totalCents / 100;
+
+                /*
+                |--------------------------------------------------------------------------
+                | Hitung Poin Member
+                |--------------------------------------------------------------------------
+                |
+                | Setiap Rp10.000 setelah diskon mendapatkan 1 poin.
+                | Non-Member tidak mendapatkan poin.
+                |
+                */
+                $pointsEarned = 0;
+
+                if ($isMember) {
+                    $pointsEarned = (int) floor(
+                        $totalCents / 1000000
+                    );
+                }
+
+                /*
+                |--------------------------------------------------------------------------
+                | Validasi Pembayaran
+                |--------------------------------------------------------------------------
+                */
+                $paymentMethod = $validated['payment_method'];
+
+                $paidAmount = 0;
+                $changeAmount = 0;
+
+                if ($paymentMethod === 'cash') {
+
+                    // Uang yang diterima dari pelanggan.
+                    $paidAmount = round(
+                        (float) $validated['paid_amount'],
+                        2
+                    );
+
+                    $paidAmountCents = (int) round(
+                        $paidAmount * 100
+                    );
+
+                    // Tolak pembayaran apabila uang kurang.
+                    if ($paidAmountCents < $totalCents) {
+                        throw ValidationException::withMessages([
+                            'paid_amount' =>
+                                'Uang yang diterima masih kurang dari total pembayaran. '
+                                . 'Total belanja: Rp'
+                                . number_format($grandTotal, 0, ',', '.'),
+                        ]);
+                    }
+
+                    // Hitung kembalian berdasarkan total setelah diskon.
+                    $changeAmount = (
+                        $paidAmountCents - $totalCents
+                    ) / 100;
+                }
+
+                if ($paymentMethod === 'qris') {
+
+                    // Konfirmasi QRIS sudah divalidasi sebelumnya.
+                    // Nilai pembayaran dicatat sebesar total setelah diskon.
+                    $paidAmount = $grandTotal;
+
+                    // QRIS tidak memiliki kembalian.
+                    $changeAmount = 0;
+                }
+
+                /*
+                |--------------------------------------------------------------------------
+                | Buat Transaksi Setelah Pembayaran Valid
                 |--------------------------------------------------------------------------
                 */
                 $sale = Sale::create([
@@ -355,77 +490,47 @@ class SaleController extends Controller
                         $validated['customer_id'] ?? null,
 
                     'user_id' =>
-                        auth()->id(),
+                        $userId,
 
                     'sale_date' =>
                         $validated['sale_date'],
 
+                    'subtotal_amount' =>
+                        $subtotalAmount,
+
+                    'discount_amount' =>
+                        $discountAmount,
+
                     'total_amount' =>
-                        0,
+                        $grandTotal,
+
+                    'points_earned' =>
+                        $pointsEarned,
+
+                    'payment_method' =>
+                        $paymentMethod,
+
+                    'paid_amount' =>
+                        $paidAmount,
+
+                    'change_amount' =>
+                        $changeAmount,
 
                     'status' =>
                         'completed',
                 ]);
 
-                $grandTotal = 0;
-
                 /*
                 |--------------------------------------------------------------------------
-                | Proses setiap produk
+                | Simpan Detail Transaksi dan Kurangi Stok
                 |--------------------------------------------------------------------------
                 */
-                foreach ($items as $item) {
-                    $product = Product::query()
-                        ->lockForUpdate()
-                        ->findOrFail(
-                            $item['product_id']
-                        );
+                foreach ($processedItems as $processedItem) {
+                    $product = $processedItem['product'];
 
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Pastikan produk masih aktif
-                    |--------------------------------------------------------------------------
-                    */
-                    if (!$product->is_active) {
-                        throw ValidationException::withMessages([
-                            'products' =>
-                                "Produk {$product->name} sedang tidak aktif.",
-                        ]);
-                    }
+                    $quantity = $processedItem['quantity'];
 
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Pastikan stok mencukupi
-                    |--------------------------------------------------------------------------
-                    */
-                    if (
-                        $item['quantity'] >
-                        $product->stock
-                    ) {
-                        throw ValidationException::withMessages([
-                            'products' =>
-                                "Stok produk {$product->name} tidak mencukupi. "
-                                . "Stok tersedia: {$product->stock}.",
-                        ]);
-                    }
-
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Harga harus diambil dari database
-                    |--------------------------------------------------------------------------
-                    */
-                    $unitPrice =
-                        (float) $product->price;
-
-                    $subtotal =
-                        $unitPrice *
-                        $item['quantity'];
-
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Simpan detail transaksi
-                    |--------------------------------------------------------------------------
-                    */
+                    // Simpan detail produk yang dijual.
                     SaleItem::create([
                         'sale_id' =>
                             $sale->id,
@@ -434,36 +539,28 @@ class SaleController extends Controller
                             $product->id,
 
                         'quantity' =>
-                            $item['quantity'],
+                            $quantity,
 
                         'unit_price' =>
-                            $unitPrice,
+                            $processedItem['unit_price'],
 
                         'subtotal' =>
-                            $subtotal,
+                            $processedItem['subtotal'],
                     ]);
 
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Kurangi stok
-                    |--------------------------------------------------------------------------
-                    */
+                    // Kurangi stok setelah pembayaran valid.
                     $product->decrement(
                         'stock',
-                        $item['quantity']
+                        $quantity
                     );
 
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Catat stok keluar
-                    |--------------------------------------------------------------------------
-                    */
+                    // Catat pergerakan stok keluar.
                     StockMovement::create([
                         'product_id' =>
                             $product->id,
 
                         'user_id' =>
-                            auth()->id(),
+                            $userId,
 
                         'sale_id' =>
                             $sale->id,
@@ -472,36 +569,59 @@ class SaleController extends Controller
                             'out',
 
                         'quantity' =>
-                            $item['quantity'],
+                            $quantity,
 
                         'notes' =>
-                            'Penjualan '
-                            . $sale->invoice_number,
+                            'Penjualan ' . $sale->invoice_number,
                     ]);
-
-                    $grandTotal +=
-                        $subtotal;
                 }
 
                 /*
                 |--------------------------------------------------------------------------
-                | Simpan total transaksi
+                | Tambahkan Poin ke Saldo Pelanggan
+                |--------------------------------------------------------------------------
+                |
+                | Poin hanya ditambahkan untuk Member.
+                | Proses ini berada dalam database transaction yang sama.
+                |
+                */
+                if ($isMember && $pointsEarned > 0) {
+                    $customer->increment(
+                        'points_balance',
+                        $pointsEarned
+                    );
+                }
+
+                /*
+                |--------------------------------------------------------------------------
+                | Catat Aktivitas Transaksi Penjualan
                 |--------------------------------------------------------------------------
                 */
-                $sale->update([
-                    'total_amount' =>
-                        $grandTotal,
+                ActivityLog::create([
+                    'user_id' => $userId,
+                    'action' => 'create_sale',
+                    'description' =>
+                        $request->user()->name
+                        . ' berhasil membuat transaksi '
+                        . $sale->invoice_number
+                        . ' dengan total pembayaran Rp'
+                        . number_format($grandTotal, 0, ',', '.')
+                        . ' melalui '
+                        . strtoupper($paymentMethod)
+                        . '.',
                 ]);
 
                 return $sale;
             }
         );
 
+        /*
+        |--------------------------------------------------------------------------
+        | Redirect Setelah Transaksi Berhasil
+        |--------------------------------------------------------------------------
+        */
         return redirect()
-            ->route(
-                'sales.show',
-                $sale
-            )
+            ->route('sales.show', $sale)
             ->with(
                 'success',
                 'Transaksi berhasil disimpan.'
@@ -514,6 +634,7 @@ class SaleController extends Controller
      */
     public function show(Sale $sale)
     {
+        // Admin dan Petugas dapat melihat seluruh transaksi.
         $sale->load([
             'customer',
             'user',
@@ -530,24 +651,27 @@ class SaleController extends Controller
     /**
      * Membatalkan transaksi penjualan.
      *
-     * Transaksi tidak dihapus. Status diubah menjadi cancelled
-     * dan seluruh stok produk dikembalikan.
+     * Transaksi tidak dihapus. Status diubah menjadi cancelled,
+     * seluruh stok produk dikembalikan, dan poin transaksi dibatalkan.
      *
-     * Method ini mendukung:
-     * - request biasa dengan redirect
-     * - request Fetch/AJAX dengan JSON
+     * Mendukung request biasa dan Fetch/AJAX.
      */
     public function cancel(
         Request $request,
         Sale $sale
     ) {
+        // Pembatalan transaksi hanya boleh dilakukan Admin.
+        abort_unless(
+            $request->user()->isAdmin(),
+            403
+        );
+
         /*
         |--------------------------------------------------------------------------
-        | Cegah pembatalan berulang
+        | Cegah Pembatalan Berulang
         |--------------------------------------------------------------------------
         */
         if ($sale->status === 'cancelled') {
-
             if ($request->expectsJson()) {
                 return response()->json(
                     [
@@ -560,10 +684,7 @@ class SaleController extends Controller
             }
 
             return redirect()
-                ->route(
-                    'sales.show',
-                    $sale
-                )
+                ->route('sales.show', $sale)
                 ->with(
                     'error',
                     'Transaksi ini sudah dibatalkan sebelumnya.'
@@ -572,11 +693,10 @@ class SaleController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Hanya transaksi completed yang dapat dibatalkan
+        | Hanya Transaksi Completed yang Dapat Dibatalkan
         |--------------------------------------------------------------------------
         */
         if ($sale->status !== 'completed') {
-
             if ($request->expectsJson()) {
                 return response()->json(
                     [
@@ -589,29 +709,20 @@ class SaleController extends Controller
             }
 
             return redirect()
-                ->route(
-                    'sales.show',
-                    $sale
-                )
+                ->route('sales.show', $sale)
                 ->with(
                     'error',
                     'Status transaksi tidak dapat dibatalkan.'
                 );
         }
 
-
         DB::transaction(
-            function () use ($sale) {
+            function () use ($sale, $request) {
 
                 /*
                 |--------------------------------------------------------------------------
-                | Kunci transaksi
+                | Kunci Transaksi
                 |--------------------------------------------------------------------------
-                |
-                | Kita baca ulang transaksi menggunakan lockForUpdate()
-                | agar lebih aman apabila ada dua request yang datang
-                | hampir bersamaan.
-                |
                 */
                 $lockedSale = Sale::query()
                     ->lockForUpdate()
@@ -619,48 +730,38 @@ class SaleController extends Controller
 
                 /*
                 |--------------------------------------------------------------------------
-                | Cek status lagi setelah row dikunci
+                | Cek Status Setelah Row Dikunci
                 |--------------------------------------------------------------------------
                 */
-                if (
-                    $lockedSale->status !==
-                    'completed'
-                ) {
+                if ($lockedSale->status !== 'completed') {
                     throw ValidationException::withMessages([
                         'sale' =>
                             'Transaksi sudah dibatalkan atau tidak dapat dibatalkan.',
                     ]);
                 }
 
-
                 $lockedSale->load('items');
 
+                $userId = $request->user()->id;
 
                 /*
                 |--------------------------------------------------------------------------
-                | Kembalikan stok
+                | Kembalikan Stok
                 |--------------------------------------------------------------------------
                 */
-                foreach (
-                    $lockedSale->items
-                    as $item
-                ) {
+                foreach ($lockedSale->items as $item) {
                     $product = Product::query()
                         ->lockForUpdate()
-                        ->findOrFail(
-                            $item->product_id
-                        );
-
+                        ->findOrFail($item->product_id);
 
                     $product->increment(
                         'stock',
                         $item->quantity
                     );
 
-
                     /*
                     |--------------------------------------------------------------------------
-                    | Catat stok masuk akibat pembatalan
+                    | Catat Stok Masuk Akibat Pembatalan
                     |--------------------------------------------------------------------------
                     */
                     StockMovement::create([
@@ -668,7 +769,7 @@ class SaleController extends Controller
                             $product->id,
 
                         'user_id' =>
-                            auth()->id(),
+                            $userId,
 
                         'sale_id' =>
                             $lockedSale->id,
@@ -685,19 +786,70 @@ class SaleController extends Controller
                     ]);
                 }
 
+                /*
+                |--------------------------------------------------------------------------
+                | Kurangi Poin Pelanggan Jika Transaksi Member
+                |--------------------------------------------------------------------------
+                |
+                | Poin yang dikurangi mengikuti jumlah poin yang tersimpan
+                | pada transaksi, bukan status Member pelanggan saat ini.
+                |
+                */
+                if (
+                    $lockedSale->customer_id
+                    && $lockedSale->points_earned > 0
+                ) {
+                    $customer = Customer::query()
+                        ->lockForUpdate()
+                        ->find($lockedSale->customer_id);
+
+                    if ($customer) {
+                        $currentPoints = (int) $customer->points_balance;
+
+                        $pointsToSubtract = (int) $lockedSale->points_earned;
+
+                        // Pastikan saldo poin tidak menjadi negatif.
+                        $customer->points_balance = max(
+                            0,
+                            $currentPoints - $pointsToSubtract
+                        );
+
+                        $customer->save();
+                    }
+                }
 
                 /*
                 |--------------------------------------------------------------------------
-                | Ubah status transaksi
+                | Ubah Status Transaksi
                 |--------------------------------------------------------------------------
                 */
                 $lockedSale->update([
-                    'status' =>
-                        'cancelled',
+                    'status' => 'cancelled',
+                ]);
+
+                /*
+                |--------------------------------------------------------------------------
+                | Catat Aktivitas Pembatalan Transaksi
+                |--------------------------------------------------------------------------
+                */
+                ActivityLog::create([
+                    'user_id' => $userId,
+                    'action' => 'cancel_sale',
+                    'description' =>
+                        $request->user()->name
+                        . ' membatalkan transaksi '
+                        . $lockedSale->invoice_number
+                        . ' dengan total Rp'
+                        . number_format(
+                            (float) $lockedSale->total_amount,
+                            0,
+                            ',',
+                            '.'
+                        )
+                        . '. Stok produk telah dikembalikan dan poin disesuaikan.',
                 ]);
             }
         );
-
 
         /*
         |--------------------------------------------------------------------------
@@ -709,7 +861,7 @@ class SaleController extends Controller
                 'success' => true,
 
                 'message' =>
-                    'Transaksi berhasil dibatalkan dan stok produk telah dikembalikan.',
+                    'Transaksi berhasil dibatalkan, stok produk dikembalikan, dan poin transaksi telah disesuaikan.',
 
                 'status' =>
                     'cancelled',
@@ -722,37 +874,31 @@ class SaleController extends Controller
             ]);
         }
 
-
         /*
         |--------------------------------------------------------------------------
-        | Fallback apabila JavaScript tidak digunakan
+        | Redirect Biasa
         |--------------------------------------------------------------------------
         */
         return redirect()
-            ->route(
-                'sales.show',
-                $sale
-            )
+            ->route('sales.show', $sale)
             ->with(
                 'success',
-                'Transaksi berhasil dibatalkan dan stok produk telah dikembalikan.'
+                'Transaksi berhasil dibatalkan, stok produk dikembalikan, dan poin transaksi telah disesuaikan.'
             );
     }
 
 
     /**
-     * Membuat nomor invoice otomatis.
+     * Membuat Nomor Invoice Otomatis.
      *
      * Format:
      * INV-YYYYMMDD-001
      */
     private function generateInvoiceNumber()
     {
-        $date =
-            now()->format('Ymd');
+        $date = now()->format('Ymd');
 
-        $prefix =
-            'INV-' . $date . '-';
+        $prefix = 'INV-' . $date . '-';
 
         $latestSale = Sale::query()
             ->where(
@@ -766,19 +912,16 @@ class SaleController extends Controller
         $nextNumber = 1;
 
         if ($latestSale) {
-            $lastNumber =
-                (int) substr(
-                    $latestSale->invoice_number,
-                    -3
-                );
+            $lastNumber = (int) substr(
+                $latestSale->invoice_number,
+                -3
+            );
 
-            $nextNumber =
-                $lastNumber + 1;
+            $nextNumber = $lastNumber + 1;
         }
 
         do {
-            $invoiceNumber =
-                $prefix
+            $invoiceNumber = $prefix
                 . str_pad(
                     $nextNumber,
                     3,

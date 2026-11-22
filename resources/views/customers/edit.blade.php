@@ -12,27 +12,22 @@
         margin: 0 auto;
     }
 
-    /* =========================================================
-       BREADCRUMB
-    ========================================================= */
-
-    .edit-breadcrumb {
+    .breadcrumb-custom {
         display: flex;
         align-items: center;
-        flex-wrap: wrap;
         gap: 8px;
         margin-bottom: 18px;
         color: #9a8490;
         font-size: 10px;
     }
 
-    .edit-breadcrumb a {
+    .breadcrumb-custom a {
         color: #8f4667;
         font-weight: 600;
-        transition: 0.2s;
+        text-decoration: none;
     }
 
-    .edit-breadcrumb a:hover {
+    .breadcrumb-custom a:hover {
         color: #65364d;
     }
 
@@ -40,143 +35,93 @@
         color: #c5b6bd;
     }
 
-    /* =========================================================
-       HERO
-    ========================================================= */
-
     .edit-hero {
         position: relative;
         overflow: hidden;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 30px;
-        min-height: 180px;
+        gap: 25px;
+        min-height: 170px;
         margin-bottom: 22px;
-        padding: 32px 35px;
-        border-radius: 23px;
-        color: #ffffff;
+        padding: 30px 34px;
+        border-radius: 22px;
+        color: #fff;
         background:
-            radial-gradient(
-                circle at 88% 15%,
-                rgba(255, 255, 255, 0.16),
-                transparent 25%
-            ),
-            linear-gradient(
-                135deg,
-                #593247 0%,
-                #81405e 52%,
-                #b45d80 100%
-            );
-        box-shadow: 0 16px 42px rgba(89, 48, 68, 0.15);
+            radial-gradient(circle at 88% 15%, rgba(255,255,255,.15), transparent 25%),
+            linear-gradient(135deg, #5b3348 0%, #82405e 52%, #b45d80 100%);
+        box-shadow: 0 16px 40px rgba(89,48,68,.15);
     }
 
     .edit-hero::before {
         content: "";
         position: absolute;
-        width: 205px;
-        height: 205px;
-        top: -130px;
-        right: 110px;
-        border: 31px solid rgba(255, 255, 255, 0.055);
+        width: 190px;
+        height: 190px;
+        top: -120px;
+        right: 105px;
+        border: 30px solid rgba(255,255,255,.055);
         border-radius: 50%;
     }
 
-    .edit-hero::after {
-        content: "";
-        position: absolute;
-        width: 155px;
-        height: 155px;
-        right: -45px;
-        bottom: -80px;
-        border-radius: 50%;
-        background: rgba(255, 255, 255, 0.07);
-    }
-
-    .edit-hero-content {
+    .hero-copy {
         position: relative;
         z-index: 2;
         max-width: 650px;
     }
 
-    .edit-hero-label {
+    .hero-label {
         display: inline-flex;
         align-items: center;
         gap: 8px;
         margin-bottom: 13px;
         padding: 7px 11px;
-        border: 1px solid rgba(255, 255, 255, 0.18);
+        border: 1px solid rgba(255,255,255,.18);
         border-radius: 30px;
-        background: rgba(255, 255, 255, 0.09);
+        background: rgba(255,255,255,.09);
         font-size: 9px;
         font-weight: 700;
-        letter-spacing: 0.8px;
+        letter-spacing: .8px;
         text-transform: uppercase;
     }
 
-    .edit-hero-dot {
+    .hero-dot {
         width: 7px;
         height: 7px;
         border-radius: 50%;
         background: #f7d4e1;
-        box-shadow: 0 0 0 4px rgba(247, 212, 225, 0.12);
     }
 
     .edit-hero h1 {
-        margin-bottom: 8px;
-        font-size: 26px;
+        margin-bottom: 9px;
+        font-size: 25px;
         line-height: 1.3;
     }
 
     .edit-hero p {
-        max-width: 600px;
         color: #f4e5eb;
         font-size: 11px;
         line-height: 1.8;
     }
 
-    .edit-hero-profile {
+    .hero-icon {
         position: relative;
         z-index: 2;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
+        width: 85px;
+        height: 85px;
         flex-shrink: 0;
-    }
-
-    .edit-avatar {
-        width: 76px;
-        height: 76px;
         display: flex;
         align-items: center;
         justify-content: center;
-        margin-bottom: 8px;
-        border: 1px solid rgba(255, 255, 255, 0.18);
-        border-radius: 22px;
-        color: #ffffff;
-        background: rgba(255, 255, 255, 0.11);
-        font-size: 27px;
-        font-weight: 700;
-        backdrop-filter: blur(7px);
+        border: 1px solid rgba(255,255,255,.15);
+        border-radius: 24px;
+        background: rgba(255,255,255,.09);
+        font-size: 34px;
     }
-
-    .edit-profile-code {
-        padding: 5px 8px;
-        border-radius: 20px;
-        color: #f5e5ec;
-        background: rgba(255, 255, 255, 0.09);
-        font-size: 8px;
-        font-weight: 700;
-        letter-spacing: 0.5px;
-    }
-
-    /* =========================================================
-       MAIN GRID
-    ========================================================= */
 
     .edit-layout {
         display: grid;
-        grid-template-columns: minmax(0, 1.65fr) minmax(260px, 0.7fr);
+        grid-template-columns: minmax(0,1.65fr) minmax(260px,.7fr);
         gap: 20px;
         align-items: start;
     }
@@ -186,13 +131,9 @@
         overflow: hidden;
         border: 1px solid #eee2e7;
         border-radius: 19px;
-        background: #ffffff;
-        box-shadow: 0 9px 30px rgba(80, 46, 62, 0.05);
+        background: #fff;
+        box-shadow: 0 9px 30px rgba(80,46,62,.05);
     }
-
-    /* =========================================================
-       FORM CARD
-    ========================================================= */
 
     .edit-card-header {
         display: flex;
@@ -202,7 +143,7 @@
         border-bottom: 1px solid #f2e8ec;
     }
 
-    .edit-header-icon {
+    .header-icon {
         width: 41px;
         height: 41px;
         flex-shrink: 0;
@@ -230,50 +171,6 @@
         padding: 25px 23px;
     }
 
-    /* =========================================================
-       VALIDATION
-    ========================================================= */
-
-    .validation-alert {
-        display: flex;
-        gap: 12px;
-        margin-bottom: 22px;
-        padding: 14px 16px;
-        border: 1px solid #f0d5dc;
-        border-radius: 11px;
-        color: #854455;
-        background: #fff4f6;
-    }
-
-    .validation-alert-icon {
-        width: 31px;
-        height: 31px;
-        flex-shrink: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 9px;
-        color: #a7495e;
-        background: #f8dde4;
-        font-size: 13px;
-        font-weight: 700;
-    }
-
-    .validation-alert h4 {
-        margin-bottom: 4px;
-        font-size: 10px;
-    }
-
-    .validation-alert p {
-        color: #a36877;
-        font-size: 9px;
-        line-height: 1.6;
-    }
-
-    /* =========================================================
-       FORM
-    ========================================================= */
-
     .form-section-title {
         display: flex;
         align-items: center;
@@ -291,14 +188,14 @@
         align-items: center;
         justify-content: center;
         border-radius: 7px;
-        color: #ffffff;
+        color: #fff;
         background: #8f4667;
         font-size: 9px;
     }
 
     .form-grid {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(2,minmax(0,1fr));
         gap: 18px;
     }
 
@@ -354,7 +251,7 @@
         color: #604050;
         background: #fefcfd;
         font-size: 10px;
-        transition: 0.2s;
+        transition: .2s;
     }
 
     .form-control-custom::placeholder {
@@ -363,8 +260,8 @@
 
     .form-control-custom:focus {
         border-color: #c47c98;
-        background: #ffffff;
-        box-shadow: 0 0 0 3px rgba(143, 70, 103, 0.07);
+        background: #fff;
+        box-shadow: 0 0 0 3px rgba(143,70,103,.07);
     }
 
     .form-control-custom.is-invalid {
@@ -372,21 +269,20 @@
         background: #fffafb;
     }
 
-    .form-control-custom.code-input {
-        color: #754058;
-        background: #faf5f7;
-        font-weight: 700;
-        letter-spacing: 0.7px;
+    select.form-control-custom {
+        padding-left: 13px;
+        cursor: pointer;
     }
 
     textarea.form-control-custom {
-        min-height: 115px;
-        padding: 13px 14px;
+        min-height: 110px;
+        padding: 13px;
         line-height: 1.7;
         resize: vertical;
     }
 
     .field-help {
+        display: block;
         margin-top: 6px;
         color: #a6929c;
         font-size: 8px;
@@ -394,9 +290,6 @@
     }
 
     .error-message {
-        display: flex;
-        align-items: center;
-        gap: 5px;
         margin-top: 6px;
         color: #b54d63;
         font-size: 9px;
@@ -409,30 +302,54 @@
         background: #f1e7eb;
     }
 
-    /* =========================================================
-       ACTIONS
-    ========================================================= */
+    .validation-alert {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 22px;
+        padding: 14px 16px;
+        border: 1px solid #f0d5dc;
+        border-radius: 11px;
+        color: #854455;
+        background: #fff4f6;
+    }
+
+    .validation-alert-icon {
+        width: 31px;
+        height: 31px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9px;
+        color: #a7495e;
+        background: #f8dde4;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .validation-alert h4 {
+        margin-bottom: 4px;
+        font-size: 10px;
+    }
+
+    .validation-alert p {
+        color: #a36877;
+        font-size: 9px;
+        line-height: 1.6;
+    }
 
     .form-actions {
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        gap: 10px;
+        justify-content: flex-end;
+        gap: 9px;
         padding: 18px 23px;
         border-top: 1px solid #f1e7eb;
         background: #fefcfd;
     }
 
-    .action-left,
-    .action-right {
-        display: flex;
-        align-items: center;
-        gap: 9px;
-    }
-
-    .btn-detail,
     .btn-cancel,
-    .btn-update {
+    .btn-save {
         min-height: 40px;
         display: inline-flex;
         align-items: center;
@@ -442,88 +359,47 @@
         border-radius: 9px;
         font-size: 10px;
         font-weight: 700;
+        text-decoration: none;
         cursor: pointer;
-        transition: 0.2s;
-    }
-
-    .btn-detail {
-        border: 1px solid #e5d9df;
-        color: #755568;
-        background: #ffffff;
-    }
-
-    .btn-detail:hover,
-    .btn-cancel:hover {
-        color: #653d51;
-        background: #faf4f7;
+        transition: .2s;
     }
 
     .btn-cancel {
         border: 1px solid #e7d9df;
         color: #826978;
-        background: #ffffff;
+        background: #fff;
     }
 
-    .btn-update {
+    .btn-cancel:hover {
+        color: #653d51;
+        background: #faf4f7;
+    }
+
+    .btn-save {
         border: 1px solid #8f4667;
-        color: #ffffff;
-        background: linear-gradient(135deg, #8f4667, #aa5577);
-        box-shadow: 0 7px 17px rgba(143, 70, 103, 0.17);
+        color: #fff;
+        background: linear-gradient(135deg,#8f4667,#a95476);
+        box-shadow: 0 7px 17px rgba(143,70,103,.17);
     }
 
-    .btn-update:hover {
-        color: #ffffff;
+    .btn-save:hover {
         transform: translateY(-1px);
-        box-shadow: 0 10px 21px rgba(143, 70, 103, 0.23);
+        box-shadow: 0 10px 21px rgba(143,70,103,.23);
     }
-
-    /* =========================================================
-       SIDE PANEL
-    ========================================================= */
 
     .side-card-header {
-        position: relative;
-        overflow: hidden;
-        padding: 21px;
-        color: #ffffff;
-        background: linear-gradient(135deg, #65394e, #934a68);
-    }
-
-    .side-card-header::after {
-        content: "✦";
-        position: absolute;
-        right: -4px;
-        bottom: -27px;
-        color: rgba(255, 255, 255, 0.07);
-        font-size: 85px;
-    }
-
-    .side-header-icon {
-        position: relative;
-        z-index: 2;
-        width: 39px;
-        height: 39px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin-bottom: 13px;
-        border: 1px solid rgba(255, 255, 255, 0.15);
-        border-radius: 11px;
-        background: rgba(255, 255, 255, 0.10);
-        font-size: 16px;
+        padding: 20px;
+        color: #fff;
+        background: linear-gradient(135deg,#6a394f,#914866);
     }
 
     .side-card-header h3 {
-        position: relative;
-        z-index: 2;
-        margin-bottom: 5px;
+        margin-bottom: 6px;
         font-size: 13px;
     }
 
     .side-card-header p {
-        position: relative;
-        z-index: 2;
-        color: #ead7df;
+        color: #ead6df;
         font-size: 9px;
         line-height: 1.6;
     }
@@ -532,7 +408,7 @@
         padding: 20px;
     }
 
-    .side-info {
+    .side-info-item {
         display: flex;
         align-items: flex-start;
         gap: 11px;
@@ -541,15 +417,15 @@
         border-bottom: 1px solid #f2e8ec;
     }
 
-    .side-info:last-child {
+    .side-info-item:last-child {
         padding-bottom: 0;
         margin-bottom: 0;
         border-bottom: none;
     }
 
     .side-info-icon {
-        width: 28px;
-        height: 28px;
+        width: 29px;
+        height: 29px;
         flex-shrink: 0;
         display: flex;
         align-items: center;
@@ -557,75 +433,54 @@
         border-radius: 8px;
         color: #8f4667;
         background: #f8e9ef;
-        font-size: 10px;
-        font-weight: 700;
+        font-size: 11px;
     }
 
-    .side-info h4 {
+    .side-info-item h4 {
         margin-bottom: 4px;
         color: #674555;
         font-size: 10px;
     }
 
-    .side-info p {
+    .side-info-item p {
         color: #9e8993;
         font-size: 9px;
         line-height: 1.6;
     }
 
-    .customer-mini-profile {
-        margin-top: 17px;
-        padding: 15px;
+    .customer-code-box {
+        margin-top: 18px;
+        padding: 16px;
         border: 1px dashed #dfcbd4;
         border-radius: 13px;
         background: #fdf8fa;
     }
 
-    .mini-profile-label {
+    .customer-code-box span {
         display: block;
-        margin-bottom: 9px;
-        color: #9c8490;
+        margin-bottom: 7px;
+        color: #9d8490;
         font-size: 8px;
         font-weight: 700;
-        letter-spacing: 0.5px;
         text-transform: uppercase;
     }
 
-    .mini-profile-main {
-        display: flex;
-        align-items: center;
-        gap: 10px;
+    .customer-code-box strong {
+        color: #754058;
+        font-size: 14px;
+        letter-spacing: 1px;
     }
 
-    .mini-avatar {
-        width: 36px;
-        height: 36px;
-        flex-shrink: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 10px;
-        color: #ffffff;
-        background: linear-gradient(135deg, #8f4667, #b35d7e);
-        font-size: 11px;
-        font-weight: 700;
+    .notice-box {
+        margin-top: 17px;
+        padding: 14px;
+        border: 1px solid #f0e1e7;
+        border-radius: 11px;
+        color: #8b6678;
+        background: #fcf7f9;
+        font-size: 9px;
+        line-height: 1.7;
     }
-
-    .mini-profile-name {
-        margin-bottom: 3px;
-        color: #684455;
-        font-size: 10px;
-        font-weight: 700;
-    }
-
-    .mini-profile-code {
-        color: #9d8792;
-        font-size: 8px;
-    }
-
-    /* =========================================================
-       RESPONSIVE
-    ========================================================= */
 
     @media (max-width: 950px) {
         .edit-layout {
@@ -633,15 +488,13 @@
         }
     }
 
-    @media (max-width: 700px) {
+    @media (max-width: 650px) {
         .edit-hero {
-            align-items: flex-start;
-            flex-direction: column;
-            padding: 27px 23px;
+            padding: 26px 22px;
         }
 
-        .edit-hero-profile {
-            align-items: flex-start;
+        .hero-icon {
+            display: none;
         }
 
         .form-grid {
@@ -652,601 +505,363 @@
             grid-column: auto;
         }
 
+        .edit-card-body {
+            padding: 21px 18px;
+        }
+
         .form-actions {
             align-items: stretch;
-            flex-direction: column;
+            flex-direction: column-reverse;
+            padding: 17px 18px;
         }
 
-        .action-left,
-        .action-right {
-            width: 100%;
-        }
-
-        .btn-detail,
         .btn-cancel,
-        .btn-update {
-            flex: 1;
-        }
-    }
-
-    @media (max-width: 500px) {
-        .action-left,
-        .action-right {
-            flex-direction: column;
-        }
-
-        .btn-detail,
-        .btn-cancel,
-        .btn-update {
+        .btn-save {
             width: 100%;
         }
     }
 </style>
 @endpush
 
-
 @section('content')
-
 <div class="customer-edit-page">
 
-    {{-- =====================================================
-         BREADCRUMB
-    ====================================================== --}}
-
-    <div class="edit-breadcrumb">
-
-        <a href="{{ route('dashboard') }}">
-            Dashboard
-        </a>
-
+    <div class="breadcrumb-custom">
+        <a href="{{ route('dashboard') }}">Dashboard</a>
         <span class="breadcrumb-separator">/</span>
-
-        <a href="{{ route('customers.index') }}">
-            Pelanggan
-        </a>
-
+        <a href="{{ route('customers.index') }}">Pelanggan</a>
         <span class="breadcrumb-separator">/</span>
-
-        <a href="{{ route('customers.show', $customer) }}">
-            {{ $customer->customer_code }}
-        </a>
-
-        <span class="breadcrumb-separator">/</span>
-
-        <span>Edit</span>
-
+        <span>Edit Pelanggan</span>
     </div>
 
-
-    {{-- =====================================================
-         HERO
-    ====================================================== --}}
-
     <section class="edit-hero">
-
-        <div class="edit-hero-content">
-
-            <div class="edit-hero-label">
-                <span class="edit-hero-dot"></span>
+        <div class="hero-copy">
+            <div class="hero-label">
+                <span class="hero-dot"></span>
                 Customer Relationship Management
             </div>
 
-            <h1>Edit Data Pelanggan</h1>
+            <h1>Edit Informasi Pelanggan</h1>
 
             <p>
-                Perbarui informasi {{ $customer->name }} agar data pelanggan
-                yang tersimpan di CRM InoMitha tetap akurat dan dapat
-                digunakan dalam pengelolaan hubungan pelanggan.
+                Perbarui informasi pelanggan dan status keanggotaannya.
+                Perubahan ini akan tersimpan pada data CRM InoMitha.
             </p>
-
         </div>
 
-
-        <div class="edit-hero-profile">
-
-            <div class="edit-avatar">
-                {{ strtoupper(substr($customer->name, 0, 1)) }}
-            </div>
-
-            <span class="edit-profile-code">
-                {{ $customer->customer_code }}
-            </span>
-
-        </div>
-
+        <div class="hero-icon">✎</div>
     </section>
 
-
-    {{-- =====================================================
-         EDIT LAYOUT
-    ====================================================== --}}
-
     <div class="edit-layout">
-
-        {{-- =================================================
-             FORM
-        ================================================== --}}
 
         <section class="edit-card">
 
             <div class="edit-card-header">
-
-                <div class="edit-header-icon">
-                    ✎
-                </div>
+                <div class="header-icon">✎</div>
 
                 <div>
-                    <h3>Perbarui Informasi Pelanggan</h3>
-
-                    <p>
-                        Ubah data yang diperlukan kemudian simpan perubahan.
-                    </p>
+                    <h3>Perbarui Data Pelanggan</h3>
+                    <p>Pastikan informasi yang dimasukkan sudah benar.</p>
                 </div>
-
             </div>
 
-
-            <form
-                action="{{ route('customers.update', $customer) }}"
-                method="POST"
-            >
-
+            <form action="{{ route('customers.update', $customer) }}" method="POST">
                 @csrf
                 @method('PUT')
 
-
                 <div class="edit-card-body">
 
-                    {{-- =====================================
-                         VALIDATION
-                    ====================================== --}}
-
                     @if ($errors->any())
-
                         <div class="validation-alert">
-
-                            <div class="validation-alert-icon">
-                                !
-                            </div>
+                            <div class="validation-alert-icon">!</div>
 
                             <div>
-
-                                <h4>Perubahan belum dapat disimpan</h4>
-
+                                <h4>Data belum dapat diperbarui</h4>
                                 <p>
                                     Periksa kembali kolom yang ditandai
-                                    dan pastikan data yang dimasukkan sudah benar.
+                                    dan pastikan informasi yang dimasukkan benar.
                                 </p>
-
                             </div>
-
                         </div>
-
                     @endif
 
-
-                    {{-- =====================================
-                         IDENTITAS
-                    ====================================== --}}
-
                     <div class="form-section-title">
-
-                        <span class="section-number">
-                            01
-                        </span>
-
+                        <span class="section-number">01</span>
                         Identitas Pelanggan
-
                     </div>
-
 
                     <div class="form-grid">
 
-                        {{-- CUSTOMER CODE --}}
-
                         <div class="form-group">
-
-                            <label
-                                for="customer_code"
-                                class="form-label"
-                            >
+                            <label for="customer_code" class="form-label">
                                 Kode Pelanggan
                                 <span class="required">*</span>
                             </label>
 
                             <div class="input-wrapper">
-
-                                <span class="input-icon">
-                                    #
-                                </span>
+                                <span class="input-icon">#</span>
 
                                 <input
                                     type="text"
-                                    id="customer_code"
                                     name="customer_code"
+                                    id="customer_code"
                                     value="{{ old('customer_code', $customer->customer_code) }}"
-                                    class="form-control-custom code-input @error('customer_code') is-invalid @enderror"
+                                    class="form-control-custom @error('customer_code') is-invalid @enderror"
+                                    placeholder="Kode pelanggan"
                                     maxlength="255"
                                     required
                                 >
-
                             </div>
 
                             @error('customer_code')
-                                <div class="error-message">
-                                    <span>!</span>
-                                    {{ $message }}
-                                </div>
+                                <div class="error-message">{{ $message }}</div>
                             @enderror
-
-                            <div class="field-help">
-                                Kode ini merupakan identitas unik pelanggan.
-                            </div>
-
                         </div>
 
-
-                        {{-- NAME --}}
-
                         <div class="form-group">
-
-                            <label
-                                for="name"
-                                class="form-label"
-                            >
+                            <label for="name" class="form-label">
                                 Nama Pelanggan
                                 <span class="required">*</span>
                             </label>
 
                             <div class="input-wrapper">
-
-                                <span class="input-icon">
-                                    ♙
-                                </span>
+                                <span class="input-icon">♙</span>
 
                                 <input
                                     type="text"
-                                    id="name"
                                     name="name"
+                                    id="name"
                                     value="{{ old('name', $customer->name) }}"
                                     class="form-control-custom @error('name') is-invalid @enderror"
-                                    placeholder="Masukkan nama pelanggan"
+                                    placeholder="Nama lengkap pelanggan"
                                     maxlength="255"
                                     required
                                 >
-
                             </div>
 
                             @error('name')
-                                <div class="error-message">
-                                    <span>!</span>
-                                    {{ $message }}
-                                </div>
+                                <div class="error-message">{{ $message }}</div>
                             @enderror
-
-                            <div class="field-help">
-                                Gunakan nama pelanggan yang benar dan mudah dikenali.
-                            </div>
-
                         </div>
 
                     </div>
 
-
                     <div class="form-divider"></div>
 
-
-                    {{-- =====================================
-                         CONTACT
-                    ====================================== --}}
-
                     <div class="form-section-title">
-
-                        <span class="section-number">
-                            02
-                        </span>
-
+                        <span class="section-number">02</span>
                         Informasi Kontak
-
                     </div>
-
 
                     <div class="form-grid">
 
-                        {{-- PHONE --}}
-
                         <div class="form-group">
-
-                            <label
-                                for="phone"
-                                class="form-label"
-                            >
+                            <label for="phone" class="form-label">
                                 Nomor Telepon
-
-                                <span class="optional">
-                                    Opsional
-                                </span>
+                                <span class="optional">Opsional</span>
                             </label>
 
                             <div class="input-wrapper">
-
-                                <span class="input-icon">
-                                    ☎
-                                </span>
+                                <span class="input-icon">☎</span>
 
                                 <input
                                     type="text"
-                                    id="phone"
                                     name="phone"
+                                    id="phone"
                                     value="{{ old('phone', $customer->phone) }}"
                                     class="form-control-custom @error('phone') is-invalid @enderror"
                                     placeholder="Contoh: 081234567890"
                                     maxlength="30"
                                 >
-
                             </div>
 
                             @error('phone')
-                                <div class="error-message">
-                                    <span>!</span>
-                                    {{ $message }}
-                                </div>
+                                <div class="error-message">{{ $message }}</div>
                             @enderror
-
                         </div>
 
-
-                        {{-- EMAIL --}}
-
                         <div class="form-group">
-
-                            <label
-                                for="email"
-                                class="form-label"
-                            >
-                                Email Pelanggan
-
-                                <span class="optional">
-                                    Opsional
-                                </span>
+                            <label for="email" class="form-label">
+                                Email
+                                <span class="optional">Opsional</span>
                             </label>
 
                             <div class="input-wrapper">
-
-                                <span class="input-icon">
-                                    @
-                                </span>
+                                <span class="input-icon">@</span>
 
                                 <input
                                     type="email"
-                                    id="email"
                                     name="email"
+                                    id="email"
                                     value="{{ old('email', $customer->email) }}"
                                     class="form-control-custom @error('email') is-invalid @enderror"
-                                    placeholder="Contoh: pelanggan@email.com"
+                                    placeholder="pelanggan@email.com"
                                     maxlength="255"
                                 >
-
                             </div>
 
                             @error('email')
-                                <div class="error-message">
-                                    <span>!</span>
-                                    {{ $message }}
-                                </div>
+                                <div class="error-message">{{ $message }}</div>
                             @enderror
-
                         </div>
 
-
-                        {{-- ADDRESS --}}
-
                         <div class="form-group full">
-
-                            <label
-                                for="address"
-                                class="form-label"
-                            >
+                            <label for="address" class="form-label">
                                 Alamat Pelanggan
-
-                                <span class="optional">
-                                    Opsional
-                                </span>
+                                <span class="optional">Opsional</span>
                             </label>
 
                             <textarea
-                                id="address"
                                 name="address"
+                                id="address"
                                 class="form-control-custom @error('address') is-invalid @enderror"
                                 placeholder="Masukkan alamat pelanggan..."
                                 maxlength="1000"
                             >{{ old('address', $customer->address) }}</textarea>
 
                             @error('address')
-                                <div class="error-message">
-                                    <span>!</span>
-                                    {{ $message }}
-                                </div>
+                                <div class="error-message">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                    </div>
+
+                    <div class="form-divider"></div>
+
+                    <div class="form-section-title">
+                        <span class="section-number">03</span>
+                        Status Keanggotaan
+                    </div>
+
+                    <div class="form-grid">
+
+                        <div class="form-group full">
+                            <label for="membership_status" class="form-label">
+                                Status Pelanggan
+                                <span class="required">*</span>
+                            </label>
+
+                            <select
+                                name="membership_status"
+                                id="membership_status"
+                                class="form-control-custom @error('membership_status') is-invalid @enderror"
+                                required
+                            >
+                                <option value="non_member"
+                                    {{ old('membership_status', $customer->membership_status ?? 'non_member') === 'non_member' ? 'selected' : '' }}>
+                                    Non-Member
+                                </option>
+
+                                <option value="member"
+                                    {{ old('membership_status', $customer->membership_status ?? 'non_member') === 'member' ? 'selected' : '' }}>
+                                    Member
+                                </option>
+                            </select>
+
+                            @error('membership_status')
+                                <div class="error-message">{{ $message }}</div>
                             @enderror
 
-                            <div class="field-help">
-                                Perbarui alamat apabila informasi pelanggan berubah.
-                            </div>
-
+                            <small class="field-help">
+                                Pilih Member jika pelanggan sudah terdaftar sebagai anggota.
+                                Jika belum, pilih Non-Member.
+                            </small>
                         </div>
 
                     </div>
 
                 </div>
 
-
-                {{-- =========================================
-                     ACTIONS
-                ========================================== --}}
-
                 <div class="form-actions">
+                    <a href="{{ route('customers.index') }}" class="btn-cancel">
+                        ← Kembali
+                    </a>
 
-                    <div class="action-left">
-
-                        <a
-                            href="{{ route('customers.show', $customer) }}"
-                            class="btn-detail"
-                        >
-                            ◉
-                            Lihat Detail
-                        </a>
-
-                    </div>
-
-
-                    <div class="action-right">
-
-                        <a
-                            href="{{ route('customers.index') }}"
-                            class="btn-cancel"
-                        >
-                            Batal
-                        </a>
-
-                        <button
-                            type="submit"
-                            class="btn-update"
-                        >
-                            ✓
-                            Simpan Perubahan
-                        </button>
-
-                    </div>
-
+                    <button type="submit" class="btn-save">
+                        ✓ Simpan Perubahan
+                    </button>
                 </div>
 
             </form>
-
         </section>
-
-
-        {{-- =================================================
-             INFORMATION
-        ================================================== --}}
 
         <aside>
 
             <section class="side-card">
 
                 <div class="side-card-header">
-
-                    <div class="side-header-icon">
-                        ✦
-                    </div>
-
-                    <h3>Informasi Pengeditan</h3>
-
+                    <h3>Informasi Pelanggan</h3>
                     <p>
-                        Pastikan perubahan data pelanggan sesuai dengan
-                        informasi terbaru yang dimiliki IntanMitha Collection.
+                        Periksa kembali informasi sebelum menyimpan perubahan.
                     </p>
-
                 </div>
-
 
                 <div class="side-card-body">
 
-                    <div class="side-info">
-
-                        <div class="side-info-icon">
-                            01
-                        </div>
+                    <div class="side-info-item">
+                        <div class="side-info-icon">#</div>
 
                         <div>
-
-                            <h4>Periksa Data</h4>
-
-                            <p>
-                                Pastikan nama, nomor telepon, email,
-                                dan alamat pelanggan sudah sesuai.
-                            </p>
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="side-info">
-
-                        <div class="side-info-icon">
-                            02
-                        </div>
-
-                        <div>
-
                             <h4>Kode Pelanggan</h4>
-
                             <p>
-                                Kode pelanggan harus tetap unik agar
-                                setiap pelanggan dapat dibedakan di sistem.
+                                Setiap pelanggan memiliki kode unik
+                                sebagai identitas dalam sistem CRM.
                             </p>
-
                         </div>
-
                     </div>
 
-
-                    <div class="side-info">
-
-                        <div class="side-info-icon">
-                            03
-                        </div>
+                    <div class="side-info-item">
+                        <div class="side-info-icon">♙</div>
 
                         <div>
-
-                            <h4>Riwayat Tetap Tersimpan</h4>
-
+                            <h4>Data Kontak</h4>
                             <p>
-                                Memperbarui profil pelanggan tidak menghapus
-                                riwayat transaksi yang sudah terhubung.
+                                Informasi kontak membantu Admin
+                                mengenali dan menghubungi pelanggan.
                             </p>
-
                         </div>
-
                     </div>
 
+                    <div class="side-info-item">
+                        <div class="side-info-icon">✦</div>
 
-                    <div class="customer-mini-profile">
-
-                        <span class="mini-profile-label">
-                            Pelanggan yang Diedit
-                        </span>
-
-                        <div class="mini-profile-main">
-
-                            <div class="mini-avatar">
-                                {{ strtoupper(substr($customer->name, 0, 1)) }}
-                            </div>
-
-                            <div>
-
-                                <div class="mini-profile-name">
-                                    {{ $customer->name }}
-                                </div>
-
-                                <div class="mini-profile-code">
-                                    {{ $customer->customer_code }}
-                                </div>
-
-                            </div>
-
+                        <div>
+                            <h4>Status Keanggotaan</h4>
+                            <p>
+                                Status Member dan Non-Member dapat
+                                diperbarui sesuai kondisi pelanggan.
+                            </p>
                         </div>
+                    </div>
 
+                    <div class="side-info-item">
+                        <div class="side-info-icon">▤</div>
+
+                        <div>
+                            <h4>Riwayat Transaksi</h4>
+                            <p>
+                                Memperbarui data pelanggan tidak
+                                menghapus riwayat transaksi yang sudah tersimpan.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="customer-code-box">
+                        <span>Kode Pelanggan Saat Ini</span>
+                        <strong>{{ $customer->customer_code }}</strong>
+                    </div>
+
+                    <div class="notice-box">
+                        <strong>Perhatian:</strong>
+                        Perubahan data pelanggan akan disimpan setelah
+                        tombol Simpan Perubahan ditekan.
                     </div>
 
                 </div>
-
             </section>
 
         </aside>
 
     </div>
-
 </div>
-
 @endsection

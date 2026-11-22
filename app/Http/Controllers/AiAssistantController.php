@@ -9,23 +9,46 @@ use App\Models\Sale;
 use App\Models\SaleItem;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class AiAssistantController extends Controller
 {
     /**
      * Menampilkan halaman utama AI Business Assistant.
      */
-    public function index()
+    public function index(Request $request)
     {
         $businessData = $this->getBusinessData();
 
+        $chatSessionId = $request->query('chat_session_id');
+
+        if (
+            !empty($chatSessionId)
+            && !Str::isUuid($chatSessionId)
+        ) {
+            $chatSessionId = null;
+        }
+
         $recommendationHistory = AiRecommendation::query()
-            ->where('user_id', auth()->id())
+            ->where('user_id', Auth::id())
+            ->where('type', '!=', 'chat')
             ->latest()
             ->limit(5)
             ->get();
+
+        $chatMessages = collect();
+
+        if ($chatSessionId) {
+            $chatMessages = AiRecommendation::query()
+                ->where('user_id', Auth::id())
+                ->where('type', 'chat')
+                ->where('chat_session_id', $chatSessionId)
+                ->oldest()
+                ->get();
+        }
 
         return view(
             'ai.index',
@@ -34,6 +57,12 @@ class AiAssistantController extends Controller
                 [
                     'recommendationHistory' =>
                         $recommendationHistory,
+
+                    'chatSessionId' =>
+                        $chatSessionId,
+
+                    'chatMessages' =>
+                        $chatMessages,
                 ]
             )
         );
@@ -54,10 +83,14 @@ class AiAssistantController extends Controller
         */
 
         if (
-            $aiRecommendation->user_id
-            !== auth()->id()
+            (int) $aiRecommendation->user_id
+            !== (int) Auth::id()
         ) {
             abort(403);
+        }
+
+        if ($aiRecommendation->type === 'chat') {
+            abort(404);
         }
 
 
@@ -81,7 +114,12 @@ class AiAssistantController extends Controller
             AiRecommendation::query()
                 ->where(
                     'user_id',
-                    auth()->id()
+                    Auth::id()
+                )
+                ->where(
+                    'type',
+                    '!=',
+                    'chat'
                 )
                 ->latest()
                 ->limit(5)
@@ -104,6 +142,12 @@ class AiAssistantController extends Controller
 
                     'selectedRecommendation' =>
                         $aiRecommendation,
+
+                    'chatSessionId' =>
+                        null,
+
+                    'chatMessages' =>
+                        collect(),
                 ]
             )
         );
@@ -354,7 +398,7 @@ class AiAssistantController extends Controller
             $recommendation =
                 AiRecommendation::create([
                     'user_id' =>
-                        auth()->id(),
+                        Auth::id(),
 
                     'type' =>
                         $validated['analysis_type'],
@@ -413,6 +457,423 @@ class AiAssistantController extends Controller
 
             return back()
                 ->withInput()
+                ->with(
+                    'error',
+                    'Tidak dapat terhubung ke Gemini. Periksa koneksi internet dan coba kembali.'
+                );
+        }
+    }
+
+
+    /**
+     * Mengirim pertanyaan bebas ke Gemini AI.
+     */
+    public function chat(Request $request)
+    {
+        /*
+        |--------------------------------------------------------------------------
+        | Validasi Pertanyaan
+        |--------------------------------------------------------------------------
+        */
+
+        $validated = $request->validate(
+            [
+                'question' => [
+                    'required',
+                    'string',
+                    'max:2000',
+                ],
+
+                'chat_session_id' => [
+                    'nullable',
+                    'uuid',
+                ],
+            ],
+            [
+                'question.required' =>
+                    'Pertanyaan tidak boleh kosong.',
+
+                'question.max' =>
+                    'Pertanyaan maksimal 2000 karakter.',
+
+                'chat_session_id.uuid' =>
+                    'Sesi percakapan tidak valid.',
+            ]
+        );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Membuat ID Sesi Percakapan
+        |--------------------------------------------------------------------------
+        */
+
+        $chatSessionId =
+            $validated['chat_session_id']
+            ?? (string) Str::uuid();
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Konfigurasi Gemini
+        |--------------------------------------------------------------------------
+        */
+
+        $apiKey =
+            config('services.gemini.api_key');
+
+        $model = config(
+            'services.gemini.model',
+            'gemini-3.5-flash-lite'
+        );
+
+
+        if (empty($apiKey)) {
+
+            return redirect()
+                ->route('ai.index', [
+                    'chat_session_id' =>
+                        $chatSessionId,
+                ])
+                ->with(
+                    'error',
+                    'Gemini API Key belum dikonfigurasi.'
+                );
+        }
+
+
+        try {
+
+            /*
+            |--------------------------------------------------------------------------
+            | Mengambil Riwayat Percakapan
+            |--------------------------------------------------------------------------
+            */
+
+            $previousMessages =
+                AiRecommendation::query()
+                    ->where(
+                        'user_id',
+                        Auth::id()
+                    )
+                    ->where(
+                        'type',
+                        'chat'
+                    )
+                    ->where(
+                        'chat_session_id',
+                        $chatSessionId
+                    )
+                    ->latest()
+                    ->limit(10)
+                    ->get()
+                    ->reverse()
+                    ->values();
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Mengambil Data Bisnis
+            |--------------------------------------------------------------------------
+            */
+
+            $businessData =
+                $this->getBusinessData();
+
+            $businessSummary =
+                $this->buildBusinessSummary(
+                    $businessData
+                );
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Instruksi Chat Gemini
+            |--------------------------------------------------------------------------
+            */
+
+            $systemInstruction = <<<PROMPT
+Kamu adalah AI Business Assistant untuk aplikasi InoMitha,
+sebuah sistem informasi bisnis pada toko aksesoris dan fashion
+bernama IntanMitha Collection.
+
+Tugasmu adalah membantu Admin memahami kondisi bisnis,
+penjualan, pelanggan, produk, persediaan, dan promosi.
+
+Gunakan Bahasa Indonesia yang sederhana, jelas, natural,
+ramah, dan mudah dipahami.
+
+Berikut adalah ringkasan data bisnis terbaru:
+
+{$businessSummary}
+
+ATURAN PENTING:
+1. Jawab berdasarkan data bisnis yang diberikan.
+2. Jangan mengarang angka atau informasi bisnis.
+3. Jika data tidak tersedia, sampaikan dengan jujur.
+4. Jangan membocorkan informasi pribadi pelanggan.
+5. Berikan saran yang praktis dan realistis.
+6. Perhatikan konteks pertanyaan dan jawaban sebelumnya.
+7. Jangan mengaku telah melakukan perubahan transaksi,
+   stok, pelanggan, atau data lainnya.
+8. Kamu hanya memberikan informasi dan rekomendasi.
+9. Jika pengguna bertanya tentang bisnis, berikan jawaban
+   yang relevan dengan data yang tersedia.
+10. Jika pertanyaan tidak berkaitan dengan bisnis, arahkan
+    pengguna kembali ke pembahasan bisnis.
+11. Gunakan format poin-poin jika membantu memperjelas jawaban.
+12. Jangan menggunakan tabel Markdown.
+PROMPT;
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Menyusun Riwayat Percakapan
+            |--------------------------------------------------------------------------
+            */
+
+            $contents = [];
+
+            foreach ($previousMessages as $message) {
+
+                $contents[] = [
+                    'role' => 'user',
+
+                    'parts' => [
+                        [
+                            'text' =>
+                                $message->input_summary,
+                        ],
+                    ],
+                ];
+
+                $contents[] = [
+                    'role' => 'model',
+
+                    'parts' => [
+                        [
+                            'text' =>
+                                $message->result,
+                        ],
+                    ],
+                ];
+            }
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Menambahkan Pertanyaan Terbaru
+            |--------------------------------------------------------------------------
+            */
+
+            $contents[] = [
+                'role' => 'user',
+
+                'parts' => [
+                    [
+                        'text' =>
+                            $validated['question'],
+                    ],
+                ],
+            ];
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Mengirim Permintaan ke Gemini
+            |--------------------------------------------------------------------------
+            */
+
+            $response = Http::timeout(60)
+                ->acceptJson()
+                ->withHeaders([
+                    'x-goog-api-key' =>
+                        $apiKey,
+                ])
+                ->post(
+                    'https://generativelanguage.googleapis.com/v1beta/models/'
+                    . $model
+                    . ':generateContent',
+                    [
+                        'systemInstruction' => [
+                            'parts' => [
+                                [
+                                    'text' =>
+                                        $systemInstruction,
+                                ],
+                            ],
+                        ],
+
+                        'contents' =>
+                            $contents,
+
+                        'generationConfig' => [
+                            'temperature' => 0.6,
+                            'maxOutputTokens' => 2048,
+                        ],
+                    ]
+                );
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Menangani Error Gemini
+            |--------------------------------------------------------------------------
+            */
+
+            if ($response->failed()) {
+
+                Log::error(
+                    'Gemini Chat API Error',
+                    [
+                        'status' =>
+                            $response->status(),
+
+                        'body' =>
+                            $response->json(),
+                    ]
+                );
+
+
+                $message = match (
+                    $response->status()
+                ) {
+
+                    400 =>
+                        'Pertanyaan tidak dapat diproses oleh Gemini.',
+
+                    401 =>
+                        'Gemini API Key tidak valid.',
+
+                    403 =>
+                        'Akses Gemini API ditolak. Periksa konfigurasi API Key.',
+
+                    404 =>
+                        'Model Gemini yang digunakan tidak tersedia.',
+
+                    429 =>
+                        'Batas penggunaan Gemini tercapai. Silakan coba kembali nanti.',
+
+                    default =>
+                        'Gemini gagal memberikan jawaban. Silakan coba lagi.',
+
+                };
+
+
+                return redirect()
+                    ->route('ai.index', [
+                        'chat_session_id' =>
+                            $chatSessionId,
+                    ])
+                    ->with(
+                        'error',
+                        $message
+                    );
+            }
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Mengambil Jawaban Gemini
+            |--------------------------------------------------------------------------
+            */
+
+            $result = collect(
+                $response->json(
+                    'candidates.0.content.parts',
+                    []
+                )
+            )
+                ->pluck('text')
+                ->filter()
+                ->implode("\n");
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Memastikan Gemini Memberikan Jawaban
+            |--------------------------------------------------------------------------
+            */
+
+            if (blank($result)) {
+
+                Log::warning(
+                    'Gemini Chat returned empty response',
+                    [
+                        'response' =>
+                            $response->json(),
+                    ]
+                );
+
+
+                return redirect()
+                    ->route('ai.index', [
+                        'chat_session_id' =>
+                            $chatSessionId,
+                    ])
+                    ->with(
+                        'error',
+                        'Gemini belum memberikan jawaban. Silakan coba lagi.'
+                    );
+            }
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Menyimpan Percakapan
+            |--------------------------------------------------------------------------
+            */
+
+            AiRecommendation::create([
+                'user_id' =>
+                    Auth::id(),
+
+                'type' =>
+                    'chat',
+
+                'chat_session_id' =>
+                    $chatSessionId,
+
+                'input_summary' =>
+                    $validated['question'],
+
+                'result' =>
+                    $result,
+            ]);
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Kembali ke Halaman Chat
+            |--------------------------------------------------------------------------
+            */
+
+            return redirect()
+                ->route('ai.index', [
+                    'chat_session_id' =>
+                        $chatSessionId,
+                ])
+                ->with(
+                    'success',
+                    'Pesan berhasil dikirim.'
+                );
+
+        } catch (\Throwable $exception) {
+
+            Log::error(
+                'Gemini Chat Connection Error',
+                [
+                    'message' =>
+                        $exception->getMessage(),
+                ]
+            );
+
+
+            return redirect()
+                ->route('ai.index', [
+                    'chat_session_id' =>
+                        $chatSessionId,
+                ])
                 ->with(
                     'error',
                     'Tidak dapat terhubung ke Gemini. Periksa koneksi internet dan coba kembali.'
@@ -1264,18 +1725,18 @@ class AiAssistantController extends Controller
      * Membuat prompt sesuai jenis analisis
      * yang dipilih pengguna.
      */
-private function buildPrompt(
-    string $analysisType,
-    string $businessSummary
-): string {
+    private function buildPrompt(
+        string $analysisType,
+        string $businessSummary
+    ): string {
 
-    /*
-    |--------------------------------------------------------------------------
-    | Instruksi Dasar
-    |--------------------------------------------------------------------------
-    */
+        /*
+        |--------------------------------------------------------------------------
+        | Instruksi Dasar
+        |--------------------------------------------------------------------------
+        */
 
-    $baseInstruction = <<<PROMPT
+        $baseInstruction = <<<PROMPT
 Anda adalah AI Business Assistant untuk aplikasi InoMitha,
 sebuah sistem informasi bisnis pada simulasi toko aksesoris
 dan fashion bernama IntanMitha Collection.
@@ -1327,15 +1788,15 @@ DATA BISNIS:
 PROMPT;
 
 
-    /*
-    |--------------------------------------------------------------------------
-    | Analisis Penjualan
-    |--------------------------------------------------------------------------
-    */
+        /*
+        |--------------------------------------------------------------------------
+        | Analisis Penjualan
+        |--------------------------------------------------------------------------
+        */
 
-    if ($analysisType === 'sales_analysis') {
+        if ($analysisType === 'sales_analysis') {
 
-        return $baseInstruction . <<<PROMPT
+            return $baseInstruction . <<<PROMPT
 
 
 TUGAS:
@@ -1389,18 +1850,18 @@ data yang tersedia.
 
 Jangan membuat data yang tidak tersedia.
 PROMPT;
-    }
+        }
 
 
-    /*
-    |--------------------------------------------------------------------------
-    | Ide Promosi
-    |--------------------------------------------------------------------------
-    */
+        /*
+        |--------------------------------------------------------------------------
+        | Ide Promosi
+        |--------------------------------------------------------------------------
+        */
 
-    if ($analysisType === 'promotion') {
+        if ($analysisType === 'promotion') {
 
-        return $baseInstruction . <<<PROMPT
+            return $baseInstruction . <<<PROMPT
 
 
 TUGAS:
@@ -1467,16 +1928,16 @@ Jangan membuat persentase diskon, harga baru, target demografis,
 karakteristik pelanggan, atau penyebab perubahan penjualan
 yang tidak tersedia dalam data.
 PROMPT;
-    }
+        }
 
 
-    /*
-    |--------------------------------------------------------------------------
-    | Rekomendasi Persediaan
-    |--------------------------------------------------------------------------
-    */
+        /*
+        |--------------------------------------------------------------------------
+        | Rekomendasi Persediaan
+        |--------------------------------------------------------------------------
+        */
 
-    return $baseInstruction . <<<PROMPT
+        return $baseInstruction . <<<PROMPT
 
 
 TUGAS:
@@ -1537,5 +1998,5 @@ secara akurat.
 Jangan menghitung stok sekarang dari selisih data penjualan
 dan data restock historis.
 PROMPT;
-}
+    }
 }

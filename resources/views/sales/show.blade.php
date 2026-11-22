@@ -2,7 +2,9 @@
 
 @section('title', 'Detail Transaksi | InoMitha')
 @section('page-title', 'Detail Transaksi')
-@section('page-subtitle', 'Informasi lengkap transaksi penjualan IntanMitha Collection')
+@section('page-subtitle', auth()->user()->isAdmin()
+    ? 'Informasi lengkap seluruh transaksi penjualan IntanMitha Collection'
+    : 'Informasi lengkap transaksi penjualan yang kamu lakukan')
 
 @push('styles')
 <style>
@@ -539,6 +541,7 @@
     .summary-row strong {
         color: #684858;
         font-size: 8px;
+        text-align: right;
     }
 
     .grand-total {
@@ -568,6 +571,53 @@
         color: #a18d96;
         font-size: 7px;
         line-height: 1.7;
+    }
+
+    /* =========================================================
+       PAYMENT INFORMATION
+    ========================================================= */
+    .payment-information {
+        margin-top: 16px;
+        padding-top: 13px;
+        border-top: 1px solid #eee2e7;
+    }
+
+    .payment-information h4 {
+        margin: 0 0 8px;
+        color: #684858;
+        font-size: 9px;
+    }
+
+    .payment-method-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 5px 9px;
+        border-radius: 7px;
+        color: #8f4667;
+        background: #f8e9ef;
+        font-size: 8px;
+        font-weight: 700;
+    }
+
+    .payment-method-badge.qris {
+        color: #477b65;
+        background: #eaf5ee;
+    }
+
+    .payment-method-badge.cash {
+        color: #8f4667;
+        background: #f8e9ef;
+    }
+
+    .payment-status-note {
+        margin-top: 10px;
+        padding: 10px;
+        border-radius: 9px;
+        color: #718b78;
+        background: #f0f8f2;
+        font-size: 7px;
+        line-height: 1.6;
     }
 
     /* =========================================================
@@ -922,8 +972,17 @@
             </h1>
 
             <p>
-                Detail transaksi penjualan IntanMitha Collection
-                beserta produk, pelanggan, kasir, dan total pembayaran.
+                @if (auth()->user()->isAdmin())
+
+                    Detail seluruh transaksi penjualan IntanMitha Collection
+                    beserta produk, pelanggan, kasir, dan total pembayaran.
+
+                @else
+
+                    Detail transaksi penjualan yang kamu lakukan
+                    beserta produk, pelanggan, dan total pembayaran.
+
+                @endif
             </p>
 
         </div>
@@ -1018,7 +1077,8 @@
             </button>
 
 
-            @if ($sale->status === 'completed')
+            {{-- HANYA ADMIN YANG DAPAT MEMBATALKAN TRANSAKSI --}}
+            @if (auth()->user()->isAdmin() && $sale->status === 'completed')
 
                 <button
                     type="button"
@@ -1302,6 +1362,99 @@
                 </div>
 
 
+                {{-- INFORMASI METODE PEMBAYARAN --}}
+                @php
+                    $paymentMethod = $sale->payment_method ?? 'cash';
+                    $paidAmount = (float) ($sale->paid_amount ?? 0);
+                    $changeAmount = (float) ($sale->change_amount ?? 0);
+                @endphp
+
+                <div class="payment-information">
+
+                    <h4>
+                        Informasi Pembayaran
+                    </h4>
+
+                    {{-- METODE PEMBAYARAN --}}
+                    <div class="summary-row">
+
+                        <span>
+                            Metode Pembayaran
+                        </span>
+
+                        <strong>
+                            <span class="payment-method-badge {{ $paymentMethod === 'qris' ? 'qris' : 'cash' }}">
+                                {{ $paymentMethod === 'qris' ? 'QRIS' : 'CASH' }}
+                            </span>
+                        </strong>
+
+                    </div>
+
+
+                    {{-- UANG DITERIMA --}}
+                    <div class="summary-row">
+
+                        <span>
+                            Uang Diterima
+                        </span>
+
+                        <strong>
+                            Rp{{ number_format(
+                                $paidAmount,
+                                0,
+                                ',',
+                                '.'
+                            ) }}
+                        </strong>
+
+                    </div>
+
+
+                    {{-- KEMBALIAN KHUSUS CASH --}}
+                    @if ($paymentMethod === 'cash')
+
+                        <div class="summary-row">
+
+                            <span>
+                                Kembalian
+                            </span>
+
+                            <strong>
+                                Rp{{ number_format(
+                                    $changeAmount,
+                                    0,
+                                    ',',
+                                    '.'
+                                ) }}
+                            </strong>
+
+                        </div>
+
+                    @endif
+
+
+                    {{-- CATATAN PEMBAYARAN --}}
+                    @if ($paymentMethod === 'qris')
+
+                        <div class="payment-status-note">
+                            Pembayaran dicatat menggunakan QRIS dan
+                            telah dikonfirmasi oleh petugas saat transaksi.
+                        </div>
+
+                    @elseif ($sale->status === 'completed')
+
+                        <div class="payment-status-note">
+                            Pembayaran tunai telah dicatat.
+                            Kembalian dihitung berdasarkan uang yang
+                            diterima dan total belanja.
+                        </div>
+
+                    @endif
+
+                </div>
+
+
+                {{-- TOTAL PEMBAYARAN --}}
                 <div class="grand-total">
 
                     <span>
@@ -1351,7 +1504,9 @@
 {{-- =========================================================
      MODAL PEMBATALAN
 ========================================================= --}}
-@if ($sale->status === 'completed')
+
+{{-- MODAL HANYA DITAMPILKAN UNTUK ADMIN --}}
+@if (auth()->user()->isAdmin() && $sale->status === 'completed')
 
     <div
         class="cancel-modal-overlay"
@@ -1456,7 +1611,8 @@
 
 @push('scripts')
 
-@if ($sale->status === 'completed')
+{{-- SCRIPT PEMBATALAN HANYA DIJALANKAN UNTUK ADMIN --}}
+@if (auth()->user()->isAdmin() && $sale->status === 'completed')
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
@@ -1705,13 +1861,7 @@ document.addEventListener('DOMContentLoaded', function () {
             'submit',
             async function (event) {
 
-                /*
-                |--------------------------------------------------------------------------
-                | Cegah submit normal / reload halaman
-                |--------------------------------------------------------------------------
-                */
                 event.preventDefault();
-
 
                 /*
                 |--------------------------------------------------------------------------
@@ -1734,20 +1884,11 @@ document.addEventListener('DOMContentLoaded', function () {
                     |--------------------------------------------------------------------------
                     | Kirim request PATCH melalui FormData
                     |--------------------------------------------------------------------------
-                    |
-                    | Form sudah memiliki:
-                    | - CSRF token
-                    | - _method = PATCH
-                    |
-                    | Jadi request HTTP dikirim POST,
-                    | kemudian Laravel membaca _method sebagai PATCH.
-                    |--------------------------------------------------------------------------
                     */
                     const formData =
                         new FormData(
                             cancelSaleForm
                         );
-
 
                     const response =
                         await fetch(
@@ -1877,10 +2018,6 @@ document.addEventListener('DOMContentLoaded', function () {
                     /*
                     |--------------------------------------------------------------------------
                     | 7. Hapus modal dari DOM
-                    |--------------------------------------------------------------------------
-                    |
-                    | Karena transaksi sudah cancelled,
-                    | modal tidak diperlukan lagi.
                     |--------------------------------------------------------------------------
                     */
                     if (cancelModal) {

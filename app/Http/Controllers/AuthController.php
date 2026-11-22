@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
+use App\Models\ActivityLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -13,7 +15,7 @@ class AuthController extends Controller
     public function showLogin()
     {
         if (Auth::check()) {
-            return redirect()->route('dashboard');
+            return $this->redirectByRole();
         }
 
         return view('auth.login');
@@ -41,8 +43,19 @@ class AuthController extends Controller
         if (Auth::attempt($credentials, $remember)) {
             $request->session()->regenerate();
 
-            return redirect()
-                ->intended(route('dashboard'))
+            /** @var User|null $user */
+            $user = Auth::user();
+
+            // Catat aktivitas login pengguna yang memiliki role valid.
+            if ($user && ($user->isAdmin() || $user->isKasir())) {
+                ActivityLog::create([
+                    'user_id' => $user->id,
+                    'action' => 'login',
+                    'description' => $user->name . ' berhasil login ke sistem InoMitha.',
+                ]);
+            }
+
+            return $this->redirectByRole()
                 ->with('success', 'Selamat datang di InoMitha!');
         }
 
@@ -54,10 +67,51 @@ class AuthController extends Controller
     }
 
     /**
+     * Mengarahkan pengguna sesuai role.
+     */
+    private function redirectByRole()
+    {
+        /** @var User|null $user */
+        $user = Auth::user();
+
+        if (!$user) {
+            return redirect()->route('login');
+        }
+
+        if ($user->isAdmin()) {
+            return redirect()->route('admin.dashboard');
+        }
+
+        if ($user->isKasir()) {
+            return redirect()->route('kasir.dashboard');
+        }
+
+        Auth::logout();
+
+        return redirect()
+            ->route('login')
+            ->withErrors([
+                'email' => 'Role akun tidak dikenali. Hubungi Admin.',
+            ]);
+    }
+
+    /**
      * Memproses logout pengguna.
      */
     public function logout(Request $request)
     {
+        /** @var User|null $user */
+        $user = Auth::user();
+
+        // Catat aktivitas sebelum pengguna logout.
+        if ($user) {
+            ActivityLog::create([
+                'user_id' => $user->id,
+                'action' => 'logout',
+                'description' => $user->name . ' berhasil logout dari sistem InoMitha.',
+            ]);
+        }
+
         Auth::logout();
 
         $request->session()->invalidate();

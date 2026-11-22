@@ -529,6 +529,7 @@
     .summary-row strong {
         color: #674758;
         font-size: 9px;
+        text-align: right;
     }
 
     .summary-total {
@@ -567,6 +568,117 @@
         flex-direction: column;
         gap: 8px;
         padding: 0 20px 20px;
+    }
+
+    /* =========================================================
+       PAYMENT
+    ========================================================= */
+    .payment-section {
+        padding: 20px;
+        border: 1px solid #eee2e7;
+        border-radius: 18px;
+        background: #fff;
+        box-shadow: 0 8px 28px rgba(80,46,62,.045);
+    }
+
+    .payment-section h3 {
+        margin-bottom: 5px;
+        color: #604050;
+        font-size: 12px;
+    }
+
+    .payment-description {
+        margin-bottom: 16px;
+        color: #a08b95;
+        font-size: 8px;
+        line-height: 1.6;
+    }
+
+    .payment-field {
+        margin-bottom: 14px;
+    }
+
+    .payment-field label {
+        display: block;
+        margin-bottom: 7px;
+        color: #69495a;
+        font-size: 8px;
+        font-weight: 700;
+    }
+
+    .payment-field input,
+    .payment-field select {
+        width: 100%;
+        min-height: 43px;
+        padding: 0 12px;
+        border: 1px solid #e5d8de;
+        border-radius: 10px;
+        outline: none;
+        color: #644656;
+        background: #fff;
+        font-family: inherit;
+        font-size: 9px;
+    }
+
+    .payment-field input:focus,
+    .payment-field select:focus {
+        border-color: #bf7895;
+        box-shadow: 0 0 0 3px rgba(143,70,103,.07);
+    }
+
+    .payment-help {
+        display: block;
+        margin-top: 6px;
+        color: #a9959e;
+        font-size: 7px;
+        line-height: 1.5;
+    }
+
+    .change-preview {
+        padding: 13px;
+        border-radius: 10px;
+        background: #faf1f5;
+    }
+
+    .change-preview span {
+        display: block;
+        margin-bottom: 5px;
+        color: #9a7285;
+        font-size: 8px;
+    }
+
+    .change-preview strong {
+        color: #713f57;
+        font-size: 16px;
+    }
+
+    .qris-confirmation {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        padding: 13px;
+        border: 1px solid #eadce3;
+        border-radius: 10px;
+        background: #faf7f9;
+    }
+
+    .qris-confirmation input {
+        width: auto;
+        min-height: auto;
+        margin-top: 2px;
+        accent-color: #8f4667;
+    }
+
+    .qris-confirmation label {
+        margin: 0;
+        color: #69495a;
+        font-size: 8px;
+        line-height: 1.6;
+        cursor: pointer;
+    }
+
+    .payment-hidden {
+        display: none;
     }
 
     .btn-submit {
@@ -959,6 +1071,109 @@
 
                 </section>
 
+
+                {{-- PEMBAYARAN --}}
+                <section class="payment-section">
+
+                    <h3>03. Informasi Pembayaran</h3>
+
+                    <p class="payment-description">
+                        Pilih metode pembayaran sesuai pembayaran
+                        yang diterima dari pelanggan.
+                    </p>
+
+                    <div class="payment-field">
+
+                        <label for="payment_method">
+                            Metode Pembayaran
+                        </label>
+
+                        <select
+                            name="payment_method"
+                            id="payment_method"
+                            required
+                        >
+                            <option
+                                value="cash"
+                                {{ old('payment_method', 'cash') === 'cash' ? 'selected' : '' }}
+                            >
+                                Tunai / Cash
+                            </option>
+
+                            <option
+                                value="qris"
+                                {{ old('payment_method') === 'qris' ? 'selected' : '' }}
+                            >
+                                QRIS
+                            </option>
+                        </select>
+
+                    </div>
+
+                    <div
+                        class="payment-field"
+                        id="cashPaymentField"
+                    >
+
+                        <label for="paid_amount">
+                            Uang Diterima (Rp)
+                        </label>
+
+                        <input
+                            type="number"
+                            name="paid_amount"
+                            id="paid_amount"
+                            min="0"
+                            step="1"
+                            value="{{ old('paid_amount', '') }}"
+                            placeholder="Masukkan jumlah uang"
+                        >
+
+                        <span class="payment-help">
+                            Masukkan jumlah uang yang diberikan pelanggan.
+                        </span>
+
+                    </div>
+
+                    <div
+                        class="change-preview payment-hidden"
+                        id="changePreview"
+                    >
+
+                        <span>Estimasi Kembalian</span>
+
+                        <strong id="changeAmount">
+                            Rp0
+                        </strong>
+
+                    </div>
+
+                    <div
+                        class="payment-field payment-hidden"
+                        id="qrisPaymentField"
+                    >
+
+                        <div class="qris-confirmation">
+
+                            <input
+                                type="checkbox"
+                                name="qris_confirmed"
+                                id="qris_confirmed"
+                                value="1"
+                                {{ old('qris_confirmed') ? 'checked' : '' }}
+                            >
+
+                            <label for="qris_confirmed">
+                                Saya sudah memastikan pembayaran QRIS
+                                pelanggan berhasil diterima.
+                            </label>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
             </div>
 
 
@@ -983,6 +1198,26 @@
                         <div class="summary-row">
                             <span>Total Item</span>
                             <strong id="summaryItemCount">0</strong>
+                        </div>
+
+                        <div class="summary-row">
+                            <span>Status Pelanggan</span>
+                            <strong id="summaryMembership">Non-Member</strong>
+                        </div>
+
+                        <div class="summary-row">
+                            <span>Subtotal</span>
+                            <strong id="summarySubtotal">Rp0</strong>
+                        </div>
+
+                        <div class="summary-row">
+                            <span>Diskon Member (5%)</span>
+                            <strong id="summaryDiscount">Rp0</strong>
+                        </div>
+
+                        <div class="summary-row">
+                            <span>Poin Diperoleh</span>
+                            <strong id="summaryPoints">0 poin</strong>
                         </div>
 
 
@@ -1067,11 +1302,20 @@
         ];
     })->values();
 
+    $customersForJs = $customers->map(function ($customer) {
+        return [
+            'id' => $customer->id,
+            'name' => $customer->name,
+            'membership_status' => $customer->membership_status,
+        ];
+    })->values();
+
     $oldProductsForJs = old('products', []);
 @endphp
 
 <script>
     const products = @json($productsForJs);
+    const customers = @json($customersForJs);
     const oldProducts = @json($oldProductsForJs);
 
     const productRows =
@@ -1088,6 +1332,21 @@
 
     const summaryItemCount =
         document.getElementById('summaryItemCount');
+
+    const summaryMembership =
+        document.getElementById('summaryMembership');
+
+    const summarySubtotal =
+        document.getElementById('summarySubtotal');
+
+    const summaryDiscount =
+        document.getElementById('summaryDiscount');
+
+    const summaryPoints =
+        document.getElementById('summaryPoints');
+
+    const customerSelect =
+        document.getElementById('customer_id');
 
     const submitButton =
         document.getElementById('submitButton');
@@ -1181,6 +1440,63 @@
 
     /*
     |--------------------------------------------------------------------------
+    | CARI PELANGGAN
+    |--------------------------------------------------------------------------
+    */
+
+    function findCustomer(customerId) {
+
+        return customers.find(function (customer) {
+            return String(customer.id) === String(customerId);
+        });
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | HITUNG TOTAL JUMLAH PRODUK YANG SAMA
+    |--------------------------------------------------------------------------
+    */
+
+    function getProductQuantity(productId) {
+
+        let totalQuantity = 0;
+
+        const rows =
+            productRows.querySelectorAll('.product-row');
+
+        rows.forEach(function (row) {
+
+            const select =
+                row.querySelector('.product-select');
+
+            const quantityInput =
+                row.querySelector('.qty-input');
+
+            if (
+                String(select.value) === String(productId) &&
+                select.value !== ''
+            ) {
+
+                const quantity =
+                    Number(quantityInput.value);
+
+                if (
+                    Number.isInteger(quantity) &&
+                    quantity >= 1
+                ) {
+                    totalQuantity += quantity;
+                }
+            }
+
+        });
+
+        return totalQuantity;
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
     | TAMBAH BARIS PRODUK
     |--------------------------------------------------------------------------
     */
@@ -1213,7 +1529,7 @@
                 </span>
 
                 <span class="row-warning">
-                    Jumlah melebihi stok yang tersedia.
+                    Total jumlah produk ini melebihi stok tersedia.
                 </span>
 
             </td>
@@ -1346,9 +1662,6 @@
         const subtotalElement =
             row.querySelector('.subtotal-text');
 
-        const warningElement =
-            row.querySelector('.row-warning');
-
         const metaElement =
             row.querySelector('.product-meta');
 
@@ -1368,10 +1681,6 @@
 
             subtotalElement.textContent =
                 'Rp0';
-
-            warningElement.classList.remove(
-                'show'
-            );
 
             metaElement.textContent =
                 'Pilih produk yang dibeli';
@@ -1447,33 +1756,13 @@
             product.category;
 
 
-        if (quantity > product.stock) {
-
-            warningElement.classList.add(
-                'show'
-            );
-
-            row.dataset.stockInvalid =
-                'true';
-
-        } else {
-
-            warningElement.classList.remove(
-                'show'
-            );
-
-            row.dataset.stockInvalid =
-                'false';
-        }
-
-
         updateSummary();
     }
 
 
     /*
     |--------------------------------------------------------------------------
-    | UPDATE RINGKASAN
+    | UPDATE RINGKASAN, DISKON, POIN, DAN VALIDASI STOK
     |--------------------------------------------------------------------------
     */
 
@@ -1487,21 +1776,24 @@
 
         let selectedProductCount = 0;
         let totalItem = 0;
-        let grandTotal = 0;
+        let subtotalCents = 0;
         let hasInvalidStock = false;
 
+        const selectedProducts = new Set();
+        const productQuantities = {};
+
+
+        /*
+         * KUMPULKAN TOTAL JUMLAH SETIAP PRODUK
+         */
 
         rows.forEach(function (row) {
 
             const select =
-                row.querySelector(
-                    '.product-select'
-                );
+                row.querySelector('.product-select');
 
             const quantityInput =
-                row.querySelector(
-                    '.qty-input'
-                );
+                row.querySelector('.qty-input');
 
             const product =
                 findProduct(select.value);
@@ -1523,19 +1815,147 @@
             }
 
 
-            selectedProductCount++;
+            selectedProducts.add(String(product.id));
 
             totalItem += quantity;
 
-            grandTotal +=
-                product.price * quantity;
+
+            /*
+             * Gunakan satuan sen untuk mengurangi
+             * risiko pembulatan saat menghitung diskon.
+             */
+
+            const unitPriceCents =
+                Math.round(product.price * 100);
+
+            subtotalCents +=
+                unitPriceCents * quantity;
 
 
-            if (quantity > product.stock) {
+            if (!productQuantities[product.id]) {
+                productQuantities[product.id] = 0;
+            }
+
+            productQuantities[product.id] += quantity;
+
+        });
+
+
+        /*
+         * PERIKSA TOTAL STOK SETIAP PRODUK
+         */
+
+        Object.keys(productQuantities).forEach(function (productId) {
+
+            const product =
+                findProduct(productId);
+
+            if (
+                product &&
+                productQuantities[productId] > product.stock
+            ) {
                 hasInvalidStock = true;
             }
 
         });
+
+
+        /*
+         * TAMPILKAN PERINGATAN PADA BARIS PRODUK
+         */
+
+        rows.forEach(function (row) {
+
+            const select =
+                row.querySelector('.product-select');
+
+            const warningElement =
+                row.querySelector('.row-warning');
+
+            const product =
+                findProduct(select.value);
+
+
+            if (!product) {
+
+                warningElement.classList.remove('show');
+
+                row.dataset.stockInvalid = 'false';
+
+                return;
+            }
+
+
+            const totalQuantity =
+                productQuantities[product.id] || 0;
+
+
+            if (totalQuantity > product.stock) {
+
+                warningElement.classList.add('show');
+
+                row.dataset.stockInvalid = 'true';
+
+            } else {
+
+                warningElement.classList.remove('show');
+
+                row.dataset.stockInvalid = 'false';
+            }
+
+        });
+
+
+        /*
+         * HITUNG STATUS MEMBER
+         */
+
+        const selectedCustomer =
+            findCustomer(customerSelect.value);
+
+        const isMember =
+            selectedCustomer &&
+            selectedCustomer.membership_status === 'member';
+
+
+        /*
+         * HITUNG DISKON 5% UNTUK MEMBER
+         */
+
+        const discountCents = isMember
+            ? Math.round(subtotalCents * 0.05)
+            : 0;
+
+
+        /*
+         * HITUNG TOTAL SETELAH DISKON
+         */
+
+        const totalCents =
+            subtotalCents - discountCents;
+
+        const totalAmount =
+            totalCents / 100;
+
+
+        /*
+         * HITUNG POIN MEMBER
+         *
+         * 1 poin untuk setiap Rp10.000
+         * berdasarkan total setelah diskon.
+         */
+
+        const pointsEarned = isMember
+            ? Math.floor(totalCents / 1000000)
+            : 0;
+
+
+        /*
+         * TAMPILKAN RINGKASAN
+         */
+
+        selectedProductCount =
+            selectedProducts.size;
 
 
         summaryProductCount.textContent =
@@ -1544,14 +1964,149 @@
         summaryItemCount.textContent =
             totalItem;
 
+
+        summaryMembership.textContent =
+            isMember ? 'Member' : 'Non-Member';
+
+
+        summarySubtotal.textContent =
+            formatRupiah(subtotalCents / 100);
+
+
+        summaryDiscount.textContent =
+            formatRupiah(discountCents / 100);
+
+
+        summaryPoints.textContent =
+            pointsEarned + ' poin';
+
+
         grandTotalElement.textContent =
-            formatRupiah(grandTotal);
+            formatRupiah(totalAmount);
+
+
+        /*
+         * PERBARUI PEMBAYARAN BERDASARKAN
+         * TOTAL SETELAH DISKON
+         */
+
+        updatePaymentSummary(totalAmount);
 
 
         submitButton.disabled =
             selectedProductCount === 0 ||
             hasInvalidStock;
     }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | PEMBAYARAN
+    |--------------------------------------------------------------------------
+    */
+
+    const paymentMethod =
+        document.getElementById('payment_method');
+
+    const paidAmountInput =
+        document.getElementById('paid_amount');
+
+    const cashPaymentField =
+        document.getElementById('cashPaymentField');
+
+    const qrisPaymentField =
+        document.getElementById('qrisPaymentField');
+
+    const qrisConfirmed =
+        document.getElementById('qris_confirmed');
+
+    const changePreview =
+        document.getElementById('changePreview');
+
+    const changeAmount =
+        document.getElementById('changeAmount');
+
+
+    function updatePaymentMethod() {
+
+        const isCash =
+            paymentMethod.value === 'cash';
+
+        cashPaymentField.classList.toggle(
+            'payment-hidden',
+            !isCash
+        );
+
+        qrisPaymentField.classList.toggle(
+            'payment-hidden',
+            isCash
+        );
+
+        changePreview.classList.toggle(
+            'payment-hidden',
+            !isCash
+        );
+
+        paidAmountInput.required = isCash;
+
+        qrisConfirmed.required = !isCash;
+
+        updatePaymentSummary(
+            Number(
+                grandTotalElement.dataset.total || 0
+            )
+        );
+    }
+
+
+    function updatePaymentSummary(total) {
+
+        grandTotalElement.dataset.total = total;
+
+        if (paymentMethod.value === 'cash') {
+
+            const paid =
+                Number(paidAmountInput.value || 0);
+
+            const change =
+                paid - total;
+
+            changeAmount.textContent =
+                formatRupiah(Math.max(0, change));
+
+        } else {
+
+            changeAmount.textContent =
+                formatRupiah(0);
+
+        }
+    }
+
+
+    paymentMethod.addEventListener(
+        'change',
+        updatePaymentMethod
+    );
+
+
+    customerSelect.addEventListener(
+        'change',
+        updateSummary
+    );
+
+
+    paidAmountInput.addEventListener(
+        'input',
+        function () {
+
+            updatePaymentSummary(
+                Number(
+                    grandTotalElement.dataset.total || 0
+                )
+            );
+
+        }
+    );
 
 
     /*
@@ -1593,6 +2148,8 @@
         addProductRow();
     }
 
+    updatePaymentMethod();
+
 
     /*
     |--------------------------------------------------------------------------
@@ -1611,7 +2168,9 @@
 
 
             let selectedCount = 0;
-            let invalidStock = false;
+            let invalidQuantity = false;
+
+            const productQuantities = {};
 
 
             rows.forEach(function (row) {
@@ -1644,11 +2203,20 @@
 
                 if (
                     !Number.isInteger(quantity) ||
-                    quantity < 1 ||
-                    quantity > product.stock
+                    quantity < 1
                 ) {
-                    invalidStock = true;
+
+                    invalidQuantity = true;
+
+                    return;
                 }
+
+
+                if (!productQuantities[product.id]) {
+                    productQuantities[product.id] = 0;
+                }
+
+                productQuantities[product.id] += quantity;
 
             });
 
@@ -1665,12 +2233,91 @@
             }
 
 
+            if (invalidQuantity) {
+
+                event.preventDefault();
+
+                alert(
+                    'Jumlah produk harus berupa bilangan bulat minimal 1.'
+                );
+
+                return;
+            }
+
+
+            /*
+             * PERIKSA TOTAL JUMLAH PRODUK YANG SAMA
+             */
+
+            let invalidStock = false;
+
+            Object.keys(productQuantities).forEach(function (productId) {
+
+                const product =
+                    findProduct(productId);
+
+                if (
+                    product &&
+                    productQuantities[productId] > product.stock
+                ) {
+                    invalidStock = true;
+                }
+
+            });
+
+
             if (invalidStock) {
 
                 event.preventDefault();
 
                 alert(
-                    'Periksa kembali jumlah produk. Ada jumlah pembelian yang melebihi stok tersedia.'
+                    'Periksa kembali jumlah produk. Total jumlah produk yang sama melebihi stok tersedia.'
+                );
+
+                return;
+            }
+
+
+            /*
+             * VALIDASI PEMBAYARAN CASH
+             */
+
+            if (paymentMethod.value === 'cash') {
+
+                const total =
+                    Number(grandTotalElement.dataset.total || 0);
+
+                const paid =
+                    Number(paidAmountInput.value || 0);
+
+                if (paid < total) {
+
+                    event.preventDefault();
+
+                    alert(
+                        'Uang yang diterima belum mencukupi total pembayaran setelah diskon.'
+                    );
+
+                    paidAmountInput.focus();
+
+                    return;
+                }
+            }
+
+
+            /*
+             * VALIDASI KONFIRMASI QRIS
+             */
+
+            if (
+                paymentMethod.value === 'qris' &&
+                !qrisConfirmed.checked
+            ) {
+
+                event.preventDefault();
+
+                alert(
+                    'Pastikan pembayaran QRIS sudah diterima sebelum menyimpan transaksi.'
                 );
 
                 return;

@@ -12,7 +12,13 @@ class Sale extends Model
         'user_id',
         'sale_date',
         'total_amount',
+        'payment_method',
+        'paid_amount',
+        'change_amount',
         'status',
+        'subtotal_amount',
+        'discount_amount',
+        'points_earned',
     ];
 
     protected function casts(): array
@@ -20,6 +26,11 @@ class Sale extends Model
         return [
             'sale_date' => 'datetime',
             'total_amount' => 'decimal:2',
+            'paid_amount' => 'decimal:2',
+            'change_amount' => 'decimal:2',
+            'subtotal_amount' => 'decimal:2',
+            'discount_amount' => 'decimal:2',
+            'points_earned' => 'integer',
         ];
     }
 

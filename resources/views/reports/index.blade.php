@@ -2,7 +2,9 @@
 
 @section('title', 'Laporan | InoMitha')
 @section('page-title', 'Laporan')
-@section('page-subtitle', 'Ringkasan dan analisis bisnis IntanMitha Collection')
+@section('page-subtitle', $isAdmin
+    ? 'Ringkasan dan analisis seluruh bisnis IntanMitha Collection'
+    : 'Ringkasan penjualan dan aktivitas transaksi Anda')
 
 @push('styles')
 <style>
@@ -798,13 +800,19 @@
             </div>
 
             <h1>
-                Laporan IntanMitha Collection
+                {{ $isAdmin ? 'Laporan IntanMitha Collection' : 'Laporan Penjualan Petugas' }}
             </h1>
 
             <p>
-                Pantau performa penjualan, produk terlaris,
-                pelanggan utama, dan kondisi persediaan
-                dalam satu laporan bisnis yang terintegrasi.
+                @if ($isAdmin)
+                    Pantau performa penjualan, produk terlaris,
+                    pelanggan utama, dan kondisi persediaan
+                    dalam satu laporan bisnis yang terintegrasi.
+                @else
+                    Pantau hasil penjualan, produk terlaris,
+                    pelanggan, dan transaksi yang telah Anda lakukan.
+                    Informasi persediaan menampilkan kondisi stok seluruh toko.
+                @endif
             </p>
 
         </div>
@@ -1341,7 +1349,7 @@
 
                 <p>
                     Kondisi stok produk aktif IntanMitha Collection
-                    berdasarkan persediaan saat ini.
+                    berdasarkan persediaan seluruh toko saat ini.
                 </p>
 
             </div>
@@ -1569,8 +1577,9 @@
                 </h2>
 
                 <p>
-                    Lima transaksi berhasil terbaru
-                    pada periode laporan yang dipilih.
+                    {{ $isAdmin
+                        ? 'Lima transaksi berhasil terbaru pada periode laporan yang dipilih.'
+                        : 'Lima transaksi berhasil terbaru yang Anda lakukan pada periode laporan yang dipilih.' }}
                 </p>
 
             </div>
@@ -1730,11 +1739,18 @@
 
         <div>
             Data penjualan dalam laporan hanya menghitung transaksi
-            dengan status <strong>Selesai</strong>. Transaksi yang telah
-            dibatalkan tetap tersimpan pada riwayat transaksi, tetapi
-            tidak dimasukkan ke total penjualan, jumlah transaksi,
-            produk terlaris, maupun pelanggan teratas. Kondisi
-            persediaan menunjukkan stok aktual saat laporan dibuka.
+            dengan status <strong>Selesai</strong>.
+
+            @if ($isAdmin)
+                Laporan ini mencakup transaksi seluruh Admin dan Petugas.
+            @else
+                Laporan penjualan, produk terlaris, pelanggan teratas,
+                dan transaksi terbaru hanya mencakup transaksi milik Anda.
+            @endif
+
+            Transaksi yang dibatalkan tidak dimasukkan ke dalam
+            perhitungan penjualan. Kondisi persediaan menunjukkan
+            stok aktual seluruh toko saat laporan dibuka.
         </div>
 
     </div>

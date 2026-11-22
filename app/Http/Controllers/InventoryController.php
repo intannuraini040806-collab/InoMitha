@@ -6,6 +6,7 @@ use App\Models\Product;
 use App\Models\StockMovement;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class InventoryController extends Controller
 {
@@ -195,7 +196,8 @@ class InventoryController extends Controller
             [
                 'product_id' => [
                     'required',
-                    'exists:products,id',
+                    Rule::exists('products', 'id')
+                        ->where('is_active', true),
                 ],
 
                 'quantity' => [
@@ -215,7 +217,7 @@ class InventoryController extends Controller
                     'Produk wajib dipilih.',
 
                 'product_id.exists' =>
-                    'Produk yang dipilih tidak valid.',
+                    'Produk yang dipilih tidak valid atau sudah tidak aktif.',
 
                 'quantity.required' =>
                     'Jumlah stok masuk wajib diisi.',
@@ -234,8 +236,10 @@ class InventoryController extends Controller
             ]
         );
 
+        // Mengambil ID pengguna sebelum transaksi dimulai.
+        $userId = $request->user()->getAuthIdentifier();
 
-        DB::transaction(function () use ($validated) {
+        DB::transaction(function () use ($validated, $userId) {
 
             /*
              * Produk dikunci selama transaksi berlangsung
@@ -247,6 +251,14 @@ class InventoryController extends Controller
                 ->findOrFail(
                     $validated['product_id']
                 );
+
+            // Memastikan produk masih aktif.
+            if (!$product->is_active) {
+                abort(
+                    422,
+                    'Stok tidak dapat ditambahkan karena produk sudah tidak aktif.'
+                );
+            }
 
             $quantity =
                 (int) $validated['quantity'];
@@ -269,7 +281,7 @@ class InventoryController extends Controller
                     $product->id,
 
                 'user_id' =>
-                    auth()->id(),
+                    $userId,
 
                 'sale_id' =>
                     null,
@@ -336,7 +348,8 @@ class InventoryController extends Controller
             [
                 'product_id' => [
                     'required',
-                    'exists:products,id',
+                    Rule::exists('products', 'id')
+                        ->where('is_active', true),
                 ],
 
                 'quantity' => [
@@ -356,7 +369,7 @@ class InventoryController extends Controller
                     'Produk wajib dipilih.',
 
                 'product_id.exists' =>
-                    'Produk yang dipilih tidak valid.',
+                    'Produk yang dipilih tidak valid atau sudah tidak aktif.',
 
                 'quantity.required' =>
                     'Jumlah stok keluar wajib diisi.',
@@ -379,12 +392,16 @@ class InventoryController extends Controller
         );
 
 
+        // Mengambil ID pengguna sebelum transaksi dimulai.
+        $userId = $request->user()->getAuthIdentifier();
+
         $errorMessage = null;
 
 
         DB::transaction(
             function () use (
                 $validated,
+                $userId,
                 &$errorMessage
             ) {
 
@@ -397,6 +414,14 @@ class InventoryController extends Controller
                     ->findOrFail(
                         $validated['product_id']
                     );
+
+                // Memastikan produk masih aktif.
+                if (!$product->is_active) {
+                    $errorMessage =
+                        'Stok keluar tidak dapat diproses karena produk sudah tidak aktif.';
+
+                    return;
+                }
 
                 $quantity =
                     (int) $validated['quantity'];
@@ -436,7 +461,7 @@ class InventoryController extends Controller
                         $product->id,
 
                     'user_id' =>
-                        auth()->id(),
+                        $userId,
 
                     'sale_id' =>
                         null,
@@ -455,8 +480,8 @@ class InventoryController extends Controller
 
 
         /*
-         * Jika stok tidak mencukupi,
-         * pengguna dikembalikan ke form.
+         * Jika stok tidak mencukupi atau produk
+         * sudah tidak aktif, pengguna dikembalikan ke form.
          */
         if ($errorMessage) {
 

@@ -13,515 +13,234 @@ class CustomerController extends Controller
      */
     public function index(Request $request)
     {
-        $search = trim(
-            (string) $request->input('search')
-        );
-
-        /*
-        |--------------------------------------------------------------------------
-        | Daftar Pelanggan
-        |--------------------------------------------------------------------------
-        |
-        | Jumlah transaksi pelanggan hanya menghitung transaksi
-        | yang berstatus completed.
-        |
-        */
+        $search = trim((string) $request->input('search'));
 
         $customers = Customer::query()
             ->withCount([
-                'sales as completed_sales_count'
-                    => function ($query) {
-                        $query->where(
-                            'status',
-                            'completed'
-                        );
-                    },
+                'sales as completed_sales_count' => function ($query) {
+                    $query->where('status', 'completed');
+                },
             ])
-            ->when(
-                $search,
-                function ($query) use ($search) {
-
-                    $query->where(
-                        function ($query) use ($search) {
-
-                            $query
-                                ->where(
-                                    'customer_code',
-                                    'like',
-                                    "%{$search}%"
-                                )
-                                ->orWhere(
-                                    'name',
-                                    'like',
-                                    "%{$search}%"
-                                )
-                                ->orWhere(
-                                    'phone',
-                                    'like',
-                                    "%{$search}%"
-                                )
-                                ->orWhere(
-                                    'email',
-                                    'like',
-                                    "%{$search}%"
-                                );
-                        }
-                    );
-                }
-            )
+            ->when($search, function ($query) use ($search) {
+                $query->where(function ($query) use ($search) {
+                    $query
+                        ->where('customer_code', 'like', "%{$search}%")
+                        ->orWhere('name', 'like', "%{$search}%")
+                        ->orWhere('phone', 'like', "%{$search}%")
+                        ->orWhere('email', 'like', "%{$search}%");
+                });
+            })
             ->latest()
             ->paginate(10)
             ->withQueryString();
 
+        $totalCustomers = Customer::count();
 
-        /*
-        |--------------------------------------------------------------------------
-        | Total Pelanggan
-        |--------------------------------------------------------------------------
-        */
+        $totalMembers = Customer::where(
+            'membership_status',
+            'member'
+        )->count();
 
-        $totalCustomers = Customer::query()
-            ->count();
+        $totalNonMembers = Customer::where(
+            'membership_status',
+            'non_member'
+        )->count();
 
-
-        return view(
-            'customers.index',
-            compact(
-                'customers',
-                'search',
-                'totalCustomers'
-            )
-        );
+        return view('customers.index', compact(
+            'customers',
+            'search',
+            'totalCustomers',
+            'totalMembers',
+            'totalNonMembers'
+        ));
     }
 
-
     /**
-     * Menampilkan form tambah pelanggan.
+     * Form tambah pelanggan.
      */
     public function create()
     {
-        return view(
-            'customers.create'
-        );
+        return view('customers.create');
     }
-
 
     /**
      * Menyimpan pelanggan baru.
      */
     public function store(Request $request)
     {
-        $validated = $request->validate(
-            [
-                'name' => [
-                    'required',
-                    'string',
-                    'max:255',
-                ],
-
-                'phone' => [
-                    'nullable',
-                    'string',
-                    'max:30',
-                ],
-
-                'email' => [
-                    'nullable',
-                    'email',
-                    'max:255',
-                ],
-
-                'address' => [
-                    'nullable',
-                    'string',
-                    'max:1000',
-                ],
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'email' => ['nullable', 'email', 'max:255'],
+            'address' => ['nullable', 'string', 'max:1000'],
+            'membership_status' => [
+                'sometimes',
+                Rule::in(['member', 'non_member']),
             ],
-            [
-                'name.required' =>
-                    'Nama pelanggan wajib diisi.',
+        ], [
+            'name.required' => 'Nama pelanggan wajib diisi.',
+            'name.max' => 'Nama pelanggan maksimal 255 karakter.',
+            'phone.max' => 'Nomor telepon maksimal 30 karakter.',
+            'email.email' => 'Format email pelanggan tidak valid.',
+            'email.max' => 'Email pelanggan maksimal 255 karakter.',
+            'address.max' => 'Alamat maksimal 1000 karakter.',
+            'membership_status.in' => 'Status pelanggan tidak valid.',
+        ]);
 
-                'name.string' =>
-                    'Nama pelanggan harus berupa teks.',
+        $validated['customer_code'] = $this->generateCustomerCode();
 
-                'name.max' =>
-                    'Nama pelanggan maksimal 255 karakter.',
+        $validated['membership_status'] =
+            $validated['membership_status'] ?? 'non_member';
 
-                'phone.string' =>
-                    'Nomor telepon harus berupa teks.',
-
-                'phone.max' =>
-                    'Nomor telepon maksimal 30 karakter.',
-
-                'email.email' =>
-                    'Format email pelanggan tidak valid.',
-
-                'email.max' =>
-                    'Email pelanggan maksimal 255 karakter.',
-
-                'address.string' =>
-                    'Alamat harus berupa teks.',
-
-                'address.max' =>
-                    'Alamat maksimal 1000 karakter.',
-            ]
-        );
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | Generate Kode Pelanggan
-        |--------------------------------------------------------------------------
-        */
-
-        $validated['customer_code'] =
-            $this->generateCustomerCode();
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | Simpan Pelanggan
-        |--------------------------------------------------------------------------
-        */
-
-        Customer::create(
-            $validated
-        );
-
+        Customer::create($validated);
 
         return redirect()
             ->route('customers.index')
-            ->with(
-                'success',
-                'Data pelanggan berhasil ditambahkan.'
-            );
+            ->with('success', 'Data pelanggan berhasil ditambahkan.');
     }
-
 
     /**
      * Menampilkan detail pelanggan dan riwayat transaksi.
      */
     public function show(Customer $customer)
     {
-        /*
-        |--------------------------------------------------------------------------
-        | Riwayat Transaksi
-        |--------------------------------------------------------------------------
-        |
-        | Seluruh transaksi tetap ditampilkan pada riwayat pelanggan,
-        | termasuk transaksi completed maupun cancelled.
-        |
-        */
-
         $customer->load([
             'sales' => function ($query) {
-
                 $query
                     ->withCount('items')
                     ->latest('sale_date');
             },
         ]);
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | Statistik Pelanggan
-        |--------------------------------------------------------------------------
-        |
-        | Statistik hanya menghitung transaksi completed.
-        |
-        */
-
-        $completedSales = $customer->sales
-            ->where(
-                'status',
-                'completed'
-            );
-
-
-        $totalTransactions =
-            $completedSales->count();
-
-
-        $totalPurchases =
-            $completedSales->sum(
-                'total_amount'
-            );
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | Rata-rata Nilai Transaksi
-        |--------------------------------------------------------------------------
-        */
-
-        $averagePurchase =
-            $totalTransactions > 0
-                ? $totalPurchases / $totalTransactions
-                : 0;
-
-
-        return view(
-            'customers.show',
-            compact(
-                'customer',
-                'totalTransactions',
-                'totalPurchases',
-                'averagePurchase'
-            )
+        $completedSales = $customer->sales->where(
+            'status',
+            'completed'
         );
+
+        $totalTransactions = $completedSales->count();
+
+        $totalPurchases = $completedSales->sum('total_amount');
+
+        $averagePurchase = $totalTransactions > 0
+            ? $totalPurchases / $totalTransactions
+            : 0;
+
+        return view('customers.show', compact(
+            'customer',
+            'totalTransactions',
+            'totalPurchases',
+            'averagePurchase'
+        ));
     }
 
-
     /**
-     * Menampilkan form edit pelanggan.
+     * Form edit pelanggan.
      */
     public function edit(Customer $customer)
     {
-        return view(
-            'customers.edit',
-            compact('customer')
-        );
+        return view('customers.edit', compact('customer'));
     }
-
 
     /**
      * Memperbarui data pelanggan.
      */
-    public function update(
-        Request $request,
-        Customer $customer
-    ) {
-        $validated = $request->validate(
-            [
-                'customer_code' => [
-                    'required',
-                    'string',
-                    'max:255',
-
-                    Rule::unique(
-                        'customers',
-                        'customer_code'
-                    )->ignore(
-                        $customer->id
-                    ),
-                ],
-
-                'name' => [
-                    'required',
-                    'string',
-                    'max:255',
-                ],
-
-                'phone' => [
-                    'nullable',
-                    'string',
-                    'max:30',
-                ],
-
-                'email' => [
-                    'nullable',
-                    'email',
-                    'max:255',
-                ],
-
-                'address' => [
-                    'nullable',
-                    'string',
-                    'max:1000',
-                ],
+    public function update(Request $request, Customer $customer)
+    {
+        $validated = $request->validate([
+            'customer_code' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('customers', 'customer_code')
+                    ->ignore($customer->id),
             ],
-            [
-                'customer_code.required' =>
-                    'Kode pelanggan wajib diisi.',
+            'name' => ['required', 'string', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'email' => ['nullable', 'email', 'max:255'],
+            'address' => ['nullable', 'string', 'max:1000'],
+            'membership_status' => [
+                'sometimes',
+                Rule::in(['member', 'non_member']),
+            ],
+        ], [
+            'customer_code.required' => 'Kode pelanggan wajib diisi.',
+            'customer_code.unique' => 'Kode pelanggan sudah digunakan.',
+            'name.required' => 'Nama pelanggan wajib diisi.',
+            'phone.max' => 'Nomor telepon maksimal 30 karakter.',
+            'email.email' => 'Format email pelanggan tidak valid.',
+            'address.max' => 'Alamat maksimal 1000 karakter.',
+            'membership_status.in' => 'Status pelanggan tidak valid.',
+        ]);
 
-                'customer_code.unique' =>
-                    'Kode pelanggan sudah digunakan.',
-
-                'customer_code.max' =>
-                    'Kode pelanggan maksimal 255 karakter.',
-
-                'name.required' =>
-                    'Nama pelanggan wajib diisi.',
-
-                'name.string' =>
-                    'Nama pelanggan harus berupa teks.',
-
-                'name.max' =>
-                    'Nama pelanggan maksimal 255 karakter.',
-
-                'phone.string' =>
-                    'Nomor telepon harus berupa teks.',
-
-                'phone.max' =>
-                    'Nomor telepon maksimal 30 karakter.',
-
-                'email.email' =>
-                    'Format email pelanggan tidak valid.',
-
-                'email.max' =>
-                    'Email pelanggan maksimal 255 karakter.',
-
-                'address.string' =>
-                    'Alamat harus berupa teks.',
-
-                'address.max' =>
-                    'Alamat maksimal 1000 karakter.',
-            ]
-        );
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | Update Pelanggan
-        |--------------------------------------------------------------------------
-        */
-
-        $customer->update(
-            $validated
-        );
-
+        $customer->update($validated);
 
         return redirect()
             ->route('customers.index')
-            ->with(
-                'success',
-                'Data pelanggan berhasil diperbarui.'
-            );
+            ->with('success', 'Data pelanggan berhasil diperbarui.');
     }
-
 
     /**
      * Menghapus pelanggan.
+     *
+     * Pelanggan yang sudah memiliki transaksi tidak boleh dihapus
+     * agar riwayat transaksi tetap terhubung dengan profilnya.
      */
     public function destroy(Customer $customer)
     {
-        /*
-        |--------------------------------------------------------------------------
-        | Hapus Pelanggan
-        |--------------------------------------------------------------------------
-        |
-        | Berdasarkan struktur database InoMitha, customer_id pada sales
-        | menggunakan nullOnDelete. Karena itu transaksi lama tetap
-        | tersimpan dan berubah menjadi transaksi tanpa pelanggan.
-        |
-        */
+        if ($customer->sales()->exists()) {
+            return redirect()
+                ->route('customers.index')
+                ->withErrors([
+                    'customer' => 'Pelanggan tidak dapat dihapus karena sudah memiliki riwayat transaksi.',
+                ]);
+        }
 
         $customer->delete();
 
-
         return redirect()
             ->route('customers.index')
-            ->with(
-                'success',
-                'Data pelanggan berhasil dihapus.'
-            );
+            ->with('success', 'Data pelanggan berhasil dihapus.');
     }
-
 
     /**
      * Membuat kode pelanggan otomatis.
      *
-     * Contoh:
-     * CUST001
-     * CUST002
-     * CUST003
+     * Contoh: CUST001, CUST002, CUST003.
      */
     private function generateCustomerCode(): string
     {
-        /*
-        |--------------------------------------------------------------------------
-        | Cari Nomor Pelanggan Terbesar
-        |--------------------------------------------------------------------------
-        |
-        | Seluruh kode dengan format CUST akan diperiksa agar kode baru
-        | tidak bergantung pada urutan ID database.
-        |
-        */
-
         $customerCodes = Customer::query()
-            ->where(
-                'customer_code',
-                'like',
-                'CUST%'
-            )
-            ->pluck(
-                'customer_code'
-            );
-
+            ->where('customer_code', 'like', 'CUST%')
+            ->pluck('customer_code');
 
         $highestNumber = 0;
 
-
         foreach ($customerCodes as $code) {
+            if (preg_match('/^CUST(\d+)$/', $code, $matches)) {
+                $number = (int) $matches[1];
 
-            /*
-             * Hanya kode dengan format CUST + angka
-             * yang digunakan dalam perhitungan.
-             */
-            if (
-                preg_match(
-                    '/^CUST(\d+)$/',
-                    $code,
-                    $matches
-                )
-            ) {
-
-                $number =
-                    (int) $matches[1];
-
-                if (
-                    $number >
-                    $highestNumber
-                ) {
-
-                    $highestNumber =
-                        $number;
+                if ($number > $highestNumber) {
+                    $highestNumber = $number;
                 }
             }
         }
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | Nomor Berikutnya
-        |--------------------------------------------------------------------------
-        */
-
-        $nextNumber =
-            $highestNumber + 1;
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | Pastikan Kode Belum Digunakan
-        |--------------------------------------------------------------------------
-        */
+        $nextNumber = $highestNumber + 1;
 
         do {
-
-            $customerCode =
-                'CUST'
-                . str_pad(
-                    $nextNumber,
-                    3,
-                    '0',
-                    STR_PAD_LEFT
-                );
-
+            $customerCode = 'CUST' . str_pad(
+                $nextNumber,
+                3,
+                '0',
+                STR_PAD_LEFT
+            );
 
             $exists = Customer::query()
-                ->where(
-                    'customer_code',
-                    $customerCode
-                )
+                ->where('customer_code', $customerCode)
                 ->exists();
 
-
             $nextNumber++;
-
         } while ($exists);
-
 
         return $customerCode;
     }

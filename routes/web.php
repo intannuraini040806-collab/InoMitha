@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\AiAssistantController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
@@ -9,278 +11,233 @@ use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SaleController;
+use App\Http\Controllers\ActivityLogController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 
-/*
-|--------------------------------------------------------------------------
-| Halaman Awal
-|--------------------------------------------------------------------------
-|
-| Ketika aplikasi InoMitha dibuka, pengguna akan diarahkan
-| terlebih dahulu menuju halaman login.
-|
-*/
+// =========================
+// HALAMAN UTAMA
+// =========================
 
 Route::get('/', function () {
     return redirect()->route('login');
 });
 
 
-/*
-|--------------------------------------------------------------------------
-| Authentication - Guest
-|--------------------------------------------------------------------------
-|
-| Route berikut hanya dapat diakses oleh pengguna
-| yang belum melakukan login.
-|
-*/
+// =========================
+// LOGIN
+// =========================
 
 Route::middleware('guest')->group(function () {
 
-    /*
-    |--------------------------------------------------------------------------
-    | Login
-    |--------------------------------------------------------------------------
-    */
+    Route::get('/login', [AuthController::class, 'showLogin'])
+        ->name('login');
 
-    // Menampilkan halaman login
-    Route::get(
-        '/login',
-        [AuthController::class, 'showLogin']
-    )->name('login');
-
-
-    // Memproses login
-    Route::post(
-        '/login',
-        [AuthController::class, 'login']
-    )->name('login.process');
+    Route::post('/login', [AuthController::class, 'login'])
+        ->name('login.process');
 
 });
 
 
-/*
-|--------------------------------------------------------------------------
-| Authentication - Protected Routes
-|--------------------------------------------------------------------------
-|
-| Seluruh halaman utama InoMitha hanya dapat diakses
-| setelah pengguna berhasil melakukan login.
-|
-*/
+// =========================
+// ROUTE PENGGUNA LOGIN
+// =========================
 
 Route::middleware('auth')->group(function () {
 
-    /*
-    |--------------------------------------------------------------------------
-    | Dashboard
-    |--------------------------------------------------------------------------
-    |
-    | Menampilkan ringkasan utama bisnis IntanMitha Collection,
-    | termasuk penjualan, pelanggan, produk, stok,
-    | produk terlaris, dan grafik penjualan.
-    |
-    */
+    // =========================
+    // DASHBOARD BERDASARKAN ROLE
+    // =========================
 
-    Route::get(
-        '/dashboard',
-        [DashboardController::class, 'index']
-    )->name('dashboard');
+    Route::get('/dashboard', function (Request $request) {
 
+        $user = $request->user();
 
-    /*
-    |--------------------------------------------------------------------------
-    | Pelanggan
-    |--------------------------------------------------------------------------
-    |
-    | Mengelola seluruh data pelanggan IntanMitha Collection.
-    |
-    */
+        if ($user->isAdmin()) {
+            return redirect()->route('admin.dashboard');
+        }
 
-    Route::resource(
-        'customers',
-        CustomerController::class
-    );
+        return redirect()->route('kasir.dashboard');
+
+    })->name('dashboard');
 
 
-    /*
-    |--------------------------------------------------------------------------
-    | Kategori Produk
-    |--------------------------------------------------------------------------
-    |
-    | Mengelola kategori yang digunakan untuk
-    | mengelompokkan produk.
-    |
-    */
+    // =========================
+    // PROFIL PENGGUNA
+    // ADMIN DAN PETUGAS
+    // =========================
 
-    Route::resource(
-        'categories',
-        CategoryController::class
-    );
+    Route::get('/profile', [ProfileController::class, 'edit'])
+        ->name('profile.edit');
 
+    Route::put('/profile', [ProfileController::class, 'update'])
+        ->name('profile.update');
 
-    /*
-    |--------------------------------------------------------------------------
-    | Produk
-    |--------------------------------------------------------------------------
-    |
-    | Mengelola data produk, kategori, harga,
-    | stok minimum, dan status produk.
-    |
-    */
-
-    Route::resource(
-        'products',
-        ProductController::class
-    );
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])
+        ->name('profile.password.update');
 
 
-    /*
-    |--------------------------------------------------------------------------
-    | Persediaan
-    |--------------------------------------------------------------------------
-    |
-    | Mengelola kondisi stok, stok masuk,
-    | stok keluar manual, dan riwayat pergerakan stok.
-    |
-    */
+    // =========================
+    // FITUR KHUSUS ADMIN
+    // =========================
 
-    // Halaman utama persediaan
-    Route::get(
-        '/inventory',
-        [InventoryController::class, 'index']
-    )->name('inventory.index');
+    Route::middleware('admin')->group(function () {
+
+        // Dashboard Admin
+        Route::get('/admin/dashboard', [DashboardController::class, 'index'])
+            ->name('admin.dashboard');
 
 
-    // Form stok masuk
-    Route::get(
-        '/inventory/stock-in',
-        [InventoryController::class, 'createStockIn']
-    )->name('inventory.stock-in.create');
+        // Manajemen Pengguna
+        Route::resource('users', UserController::class);
 
 
-    // Menyimpan stok masuk
-    Route::post(
-        '/inventory/stock-in',
-        [InventoryController::class, 'storeStockIn']
-    )->name('inventory.stock-in.store');
+        // Kategori Produk
+        Route::resource('categories', CategoryController::class);
 
 
-    // Form stok keluar manual
-    Route::get(
-        '/inventory/stock-out',
-        [InventoryController::class, 'createStockOut']
-    )->name('inventory.stock-out.create');
+        // Manajemen Produk Admin
+        Route::resource('products', ProductController::class)
+            ->except(['index', 'show']);
 
 
-    // Menyimpan stok keluar manual
-    Route::post(
-        '/inventory/stock-out',
-        [InventoryController::class, 'storeStockOut']
-    )->name('inventory.stock-out.store');
+        // =========================
+        // RIWAYAT AKTIVITAS
+        // =========================
+
+        Route::get('/activity-logs', [ActivityLogController::class, 'index'])
+            ->name('activity-logs.index');
 
 
-    // Riwayat pergerakan stok
-    Route::get(
-        '/inventory/history',
-        [InventoryController::class, 'history']
-    )->name('inventory.history');
+        // =========================
+        // AI BUSINESS ASSISTANT
+        // =========================
+
+        Route::get('/ai-assistant', [AiAssistantController::class, 'index'])
+            ->name('ai.index');
+
+        Route::post('/ai-assistant/analyze', [AiAssistantController::class, 'analyze'])
+            ->name('ai.analyze');
+
+        Route::get('/ai-assistant/history/{aiRecommendation}', [AiAssistantController::class, 'show'])
+            ->name('ai.show');
+
+        Route::post('/ai-assistant/chat', [AiAssistantController::class, 'chat'])
+            ->name('ai.chat');
 
 
-    /*
-    |--------------------------------------------------------------------------
-    | Transaksi Penjualan
-    |--------------------------------------------------------------------------
-    |
-    | Modul transaksi menggunakan index, create,
-    | store, dan show.
-    |
-    | Edit dan delete tidak digunakan karena transaksi
-    | sudah berhubungan langsung dengan perubahan stok.
-    |
-    */
+        // =========================
+        // LAPORAN
+        // =========================
 
-    Route::resource(
-        'sales',
-        SaleController::class
-    )->only([
-        'index',
-        'create',
-        'store',
-        'show',
-    ]);
+        Route::get('/reports', [ReportController::class, 'index'])
+            ->name('reports.index');
 
 
-    /*
-    |--------------------------------------------------------------------------
-    | Pembatalan Transaksi
-    |--------------------------------------------------------------------------
-    |
-    | Transaksi yang dibatalkan tidak dihapus.
-    | Status diubah menjadi cancelled dan stok produk
-    | dikembalikan ke persediaan.
-    |
-    */
+        // =========================
+        // PEMBATALAN TRANSAKSI
+        // =========================
 
-    Route::patch(
-        '/sales/{sale}/cancel',
-        [SaleController::class, 'cancel']
-    )->name('sales.cancel');
+        Route::patch('/sales/{sale}/cancel', [SaleController::class, 'cancel'])
+            ->name('sales.cancel');
 
 
-    /*
-    |--------------------------------------------------------------------------
-    | Laporan
-    |--------------------------------------------------------------------------
-    |
-    | Menampilkan laporan penjualan, produk terlaris,
-    | pelanggan teratas, dan kondisi persediaan.
-    |
-    */
+        // =========================
+        // HAPUS DATA PELANGGAN
+        // KHUSUS ADMIN
+        // =========================
 
-    Route::get(
-        '/reports',
-        [ReportController::class, 'index']
-    )->name('reports.index');
+        Route::delete('/customers/{customer}', [CustomerController::class, 'destroy'])
+            ->name('customers.destroy');
+
+    });
 
 
-    /*
-    |--------------------------------------------------------------------------
-    | AI Business Assistant
-    |--------------------------------------------------------------------------
-    |
-    | Menampilkan halaman AI Business Assistant InoMitha
-    | yang digunakan untuk analisis penjualan,
-    | rekomendasi promosi, dan rekomendasi persediaan.
-    |
-    */
+    // =========================
+    // FITUR KHUSUS PETUGAS
+    // =========================
 
-    Route::get(
-        '/ai-assistant',
-        [AiAssistantController::class, 'index']
-    )->name('ai.index');
+    Route::middleware('kasir')->group(function () {
 
-    Route::post(
-    '/ai-assistant/analyze',
-    [AiAssistantController::class, 'analyze']
-    )->name('ai.analyze');
+        // Dashboard Petugas
+        Route::get('/kasir/dashboard', [DashboardController::class, 'kasir'])
+            ->name('kasir.dashboard');
 
-    Route::get(
-        '/ai-assistant/history/{aiRecommendation}',
-        [AiAssistantController::class, 'show']
-    )->name('ai.show');
+    });
 
-    /*
-    |--------------------------------------------------------------------------
-    | Logout
-    |--------------------------------------------------------------------------
-    */
 
-    Route::post(
-        '/logout',
-        [AuthController::class, 'logout']
-    )->name('logout');
+    // =========================
+    // DATA PELANGGAN
+    // ADMIN DAN PETUGAS
+    // =========================
+
+    Route::resource('customers', CustomerController::class)
+        ->except(['destroy']);
+
+
+    // =========================
+    // DATA PRODUK
+    // ADMIN DAN PETUGAS
+    // =========================
+
+    Route::get('/products', [ProductController::class, 'index'])
+        ->name('products.index');
+
+    Route::get('/products/{product}', [ProductController::class, 'show'])
+        ->name('products.show');
+
+
+    // =========================
+    // PERSEDIAAN
+    // ADMIN DAN PETUGAS
+    // =========================
+
+    Route::get('/inventory', [InventoryController::class, 'index'])
+        ->name('inventory.index');
+
+    Route::get('/inventory/history', [InventoryController::class, 'history'])
+        ->name('inventory.history');
+
+
+    // =========================
+    // STOK MASUK
+    // ADMIN DAN PETUGAS
+    // =========================
+
+    Route::get('/inventory/stock-in', [InventoryController::class, 'createStockIn'])
+        ->name('inventory.stock-in.create');
+
+    Route::post('/inventory/stock-in', [InventoryController::class, 'storeStockIn'])
+        ->name('inventory.stock-in.store');
+
+
+    // =========================
+    // STOK KELUAR
+    // ADMIN DAN PETUGAS
+    // =========================
+
+    Route::get('/inventory/stock-out', [InventoryController::class, 'createStockOut'])
+        ->name('inventory.stock-out.create');
+
+    Route::post('/inventory/stock-out', [InventoryController::class, 'storeStockOut'])
+        ->name('inventory.stock-out.store');
+
+
+    // =========================
+    // TRANSAKSI PENJUALAN
+    // ADMIN DAN PETUGAS
+    // =========================
+
+    Route::resource('sales', SaleController::class)
+        ->only(['index', 'create', 'store', 'show']);
+
+
+    // =========================
+    // LOGOUT
+    // =========================
+
+    Route::post('/logout', [AuthController::class, 'logout'])
+        ->name('logout');
 
 });
