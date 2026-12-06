@@ -2,161 +2,129 @@
 
 @section('title', 'Edit Pengguna | InoMitha')
 @section('page-title', 'Edit Pengguna')
-@section('page-subtitle', 'Perbarui informasi akun pengguna')
+@section('page-subtitle', 'Perbarui informasi dan hak akses akun pengguna')
 
 @section('content')
 
-<style>
-    .user-form-card {
-        max-width: 750px;
-        padding: 25px;
-        background: #fff;
-        border: 1px solid #eee3e8;
-        border-radius: 14px;
-        color: #4f3944;
-    }
+    <nav class="im-breadcrumb">
+        <a href="{{ route('dashboard') }}">Dashboard</a>
+        <span>/</span>
+        <a href="{{ route('users.index') }}">Manajemen Pengguna</a>
+        <span>/</span>
+        <span>Edit Pengguna</span>
+    </nav>
 
-    .form-group {
-        margin-bottom: 18px;
-    }
-
-    .form-group label {
-        display: block;
-        margin-bottom: 8px;
-        color: #65364d;
-        font-size: 11px;
-        font-weight: 700;
-    }
-
-    .form-group input,
-    .form-group select {
-        width: 100%;
-        padding: 11px 13px;
-        border: 1px solid #eee3e8;
-        border-radius: 8px;
-        outline: none;
-        font-size: 12px;
-        color: #4f3944;
-        background: #fff;
-    }
-
-    .form-group input:focus,
-    .form-group select:focus {
-        border-color: #8f4667;
-    }
-
-    .form-note {
-        display: block;
-        margin-top: 6px;
-        color: #947e89;
-        font-size: 10px;
-    }
-
-    .form-error {
-        margin-bottom: 15px;
-        color: #a34b58;
-        font-size: 11px;
-    }
-
-    .form-actions {
-        display: flex;
-        gap: 10px;
-        margin-top: 25px;
-    }
-
-    .btn-save,
-    .btn-back {
-        padding: 11px 17px;
-        border-radius: 8px;
-        font-size: 11px;
-        font-weight: 700;
-        text-decoration: none;
-        cursor: pointer;
-    }
-
-    .btn-save {
-        border: none;
-        color: white;
-        background: linear-gradient(135deg, #8f4667, #bd6688);
-    }
-
-    .btn-back {
-        color: #65364d;
-        background: #f7e8ee;
-    }
-</style>
-
-<div class="user-form-card">
-
-    @if ($errors->any())
-        <div class="form-error">
-            @foreach ($errors->all() as $error)
-                <div>{{ $error }}</div>
-            @endforeach
-        </div>
-    @endif
-
-    <form action="{{ route('users.update', $user->id) }}" method="POST">
-        @csrf
-        @method('PUT')
-
-        <div class="form-group">
-            <label>Nama Pengguna</label>
-            <input
-                type="text"
-                name="name"
-                value="{{ old('name', $user->name) }}"
-                required
-            >
+    <section class="im-card" style="max-width: 820px;">
+        <div class="im-card-header">
+            <div>
+                <h3 class="im-card-title">
+                    <x-icon name="user-cog" size="20" />
+                    <span>Edit Akun: {{ $user->name }}</span>
+                </h3>
+                <p class="im-card-sub">Perbarui nama, email, role, atau reset password pengguna</p>
+            </div>
+            <a href="{{ route('users.index') }}" class="im-btn im-btn-secondary im-btn-sm">
+                <x-icon name="arrow-left" size="16" />
+                <span>Kembali</span>
+            </a>
         </div>
 
-        <div class="form-group">
-            <label>Email</label>
-            <input
-                type="email"
-                name="email"
-                value="{{ old('email', $user->email) }}"
-                required
-            >
-        </div>
+        <div class="im-card-body">
+            @if ($errors->any())
+                <div class="im-flash im-flash-error">
+                    <span class="im-flash-icon">
+                        <x-icon name="alert-circle" size="20" />
+                    </span>
+                    <div>
+                        @foreach ($errors->all() as $error)
+                            <div>{{ $error }}</div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
 
-        <div class="form-group">
-            <label>Role Pengguna</label>
-            <select name="role" required>
-                <option value="admin" {{ old('role', $user->role) === 'admin' ? 'selected' : '' }}>
-                    Admin
-                </option>
-                <option value="kasir" {{ old('role', $user->role) === 'kasir' ? 'selected' : '' }}>
-                    Kasir
-                </option>
-            </select>
-        </div>
+            <form action="{{ route('users.update', $user->id) }}" method="POST">
+                @csrf
+                @method('PUT')
 
-        <div class="form-group">
-            <label>Password Baru</label>
-            <input
-                type="password"
-                name="password"
-                placeholder="Kosongkan jika tidak ingin mengubah password"
-            >
-            <span class="form-note">Minimal 8 karakter. Isi hanya jika ingin mengganti password.</span>
-        </div>
+                <div class="im-form-grid">
+                    <div class="im-field">
+                        <label for="name" class="im-label">
+                            Nama Pengguna <span class="im-label-req">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            id="name"
+                            name="name"
+                            class="im-input"
+                            value="{{ old('name', $user->name) }}"
+                            required
+                        >
+                    </div>
 
-        <div class="form-group">
-            <label>Konfirmasi Password Baru</label>
-            <input
-                type="password"
-                name="password_confirmation"
-                placeholder="Ulangi password baru"
-            >
-        </div>
+                    <div class="im-field">
+                        <label for="email" class="im-label">
+                            Email <span class="im-label-req">*</span>
+                        </label>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            class="im-input"
+                            value="{{ old('email', $user->email) }}"
+                            required
+                        >
+                    </div>
 
-        <div class="form-actions">
-            <button type="submit" class="btn-save">Simpan Perubahan</button>
-            <a href="{{ route('users.index') }}" class="btn-back">Kembali</a>
-        </div>
-    </form>
+                    <div class="im-field im-field-full">
+                        <label for="role" class="im-label">
+                            Role Pengguna <span class="im-label-req">*</span>
+                        </label>
+                        <select id="role" name="role" class="im-select" required>
+                            <option value="admin" {{ old('role', $user->role) === 'admin' ? 'selected' : '' }}>
+                                Administrator
+                            </option>
+                            <option value="kasir" {{ old('role', $user->role) === 'kasir' ? 'selected' : '' }}>
+                                Petugas / Kasir
+                            </option>
+                        </select>
+                    </div>
 
-</div>
+                    <div class="im-field">
+                        <label for="password" class="im-label">Password Baru</label>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            class="im-input"
+                            placeholder="Kosongkan jika tidak ingin mengubah"
+                        >
+                        <span class="im-help-text">Minimal 8 karakter. Isi hanya jika ingin mengganti password.</span>
+                    </div>
+
+                    <div class="im-field">
+                        <label for="password_confirmation" class="im-label">Konfirmasi Password Baru</label>
+                        <input
+                            type="password"
+                            id="password_confirmation"
+                            name="password_confirmation"
+                            class="im-input"
+                            placeholder="Ulangi password baru"
+                        >
+                    </div>
+                </div>
+
+                <div class="im-form-actions">
+                    <a href="{{ route('users.index') }}" class="im-btn im-btn-secondary">
+                        Batal
+                    </a>
+                    <button type="submit" class="im-btn im-btn-primary">
+                        <x-icon name="check" size="18" />
+                        <span>Simpan Perubahan</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
 
 @endsection

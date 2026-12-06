@@ -6,1955 +6,632 @@
 
 @push('styles')
 <style>
-    .dashboard-page {
+    .im-dash-grid-2 {
+        display: grid;
+        grid-template-columns: 1.55fr 1fr;
+        gap: 20px;
+        margin-bottom: 24px;
+    }
+
+    .im-dash-equal-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+        margin-bottom: 24px;
+    }
+
+    .im-chart-wrap {
+        position: relative;
+        height: 320px;
         width: 100%;
-        max-width: 1320px;
-        margin: 0 auto;
     }
 
-    /* =========================================================
-       HERO
-    ========================================================= */
-
-    .dashboard-hero {
-        position: relative;
-        overflow: hidden;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 30px;
-        min-height: 190px;
-        margin-bottom: 22px;
-        padding: 30px 32px;
-        border-radius: 24px;
-        color: #fff;
-        background:
-            radial-gradient(
-                circle at 85% 15%,
-                rgba(255, 255, 255, .15),
-                transparent 25%
-            ),
-            linear-gradient(
-                135deg,
-                #553044 0%,
-                #7d405c 48%,
-                #b45c80 100%
-            );
-        box-shadow: 0 18px 42px rgba(88, 47, 67, .16);
-    }
-
-    .dashboard-hero::before {
-        content: "";
-        position: absolute;
-        width: 210px;
-        height: 210px;
-        right: 85px;
-        top: -150px;
-        border: 32px solid rgba(255, 255, 255, .05);
-        border-radius: 50%;
-    }
-
-    .dashboard-hero::after {
-        content: "";
-        position: absolute;
-        width: 160px;
-        height: 160px;
-        right: -45px;
-        bottom: -85px;
-        border-radius: 50%;
-        background: rgba(255, 255, 255, .05);
-    }
-
-    .hero-content,
-    .hero-summary {
-        position: relative;
-        z-index: 2;
-    }
-
-    .hero-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        margin-bottom: 12px;
-        padding: 6px 10px;
-        border: 1px solid rgba(255, 255, 255, .18);
-        border-radius: 30px;
-        background: rgba(255, 255, 255, .08);
-        font-size: 7px;
-        font-weight: 700;
-        letter-spacing: .6px;
-        text-transform: uppercase;
-    }
-
-    .hero-badge-dot {
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background: #f4d7e2;
-        box-shadow: 0 0 0 4px rgba(255, 255, 255, .07);
-    }
-
-    .hero-content h1 {
-        margin: 0 0 9px;
-        font-size: 26px;
-        line-height: 1.3;
-    }
-
-    .hero-content p {
-        max-width: 610px;
-        margin: 0;
-        color: #f1e1e7;
-        font-size: 9px;
-        line-height: 1.75;
-    }
-
-    .hero-summary {
-        min-width: 230px;
-        padding: 18px;
-        border: 1px solid rgba(255, 255, 255, .16);
-        border-radius: 17px;
-        background: rgba(255, 255, 255, .09);
-        backdrop-filter: blur(8px);
-    }
-
-    .hero-summary-label {
-        display: block;
-        margin-bottom: 8px;
-        color: #ecdce3;
-        font-size: 7px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: .5px;
-    }
-
-    .hero-summary-value {
-        display: block;
-        margin-bottom: 7px;
-        font-size: 21px;
-        font-weight: 800;
-    }
-
-    .hero-summary-note {
-        color: #ecdce3;
-        font-size: 7px;
-        line-height: 1.6;
-    }
-
-    /* =========================================================
-       SECTION HEADING
-    ========================================================= */
-
-    .section-heading {
-        display: flex;
-        align-items: flex-end;
-        justify-content: space-between;
-        gap: 15px;
-        margin: 0 0 13px;
-    }
-
-    .section-heading h2 {
-        margin: 0 0 4px;
-        color: #604050;
-        font-size: 13px;
-    }
-
-    .section-heading p {
-        margin: 0;
-        color: #a08b95;
-        font-size: 7px;
-        line-height: 1.5;
-    }
-
-    .section-link {
-        color: #8f4667;
-        font-size: 7px;
-        font-weight: 700;
-        text-decoration: none;
-        white-space: nowrap;
-    }
-
-    .section-link:hover {
-        text-decoration: underline;
-    }
-
-    /* =========================================================
-       MAIN STATISTICS
-    ========================================================= */
-
-    .stats-grid {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 13px;
-        margin-bottom: 22px;
-    }
-
-    .stat-card {
-        position: relative;
-        overflow: hidden;
-        min-height: 128px;
-        padding: 18px;
-        border: 1px solid #eee2e7;
-        border-radius: 16px;
-        background: #fff;
-        box-shadow: 0 7px 25px rgba(80, 46, 62, .04);
-        transition:
-            transform .2s ease,
-            box-shadow .2s ease;
-    }
-
-    .stat-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 12px 28px rgba(80, 46, 62, .075);
-    }
-
-    .stat-card::after {
-        content: "";
-        position: absolute;
-        width: 78px;
-        height: 78px;
-        right: -30px;
-        bottom: -37px;
-        border-radius: 50%;
-        background: #fbf1f5;
-    }
-
-    .stat-top {
-        position: relative;
-        z-index: 2;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        margin-bottom: 14px;
-    }
-
-    .stat-icon {
-        width: 35px;
-        height: 35px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 10px;
-        color: #8f4667;
-        background: #faedf2;
-        font-size: 11px;
-        font-weight: 800;
-    }
-
-    .stat-tag {
-        color: #af98a3;
-        font-size: 6px;
-        font-weight: 700;
-        letter-spacing: .45px;
-        text-transform: uppercase;
-    }
-
-    .stat-value {
-        position: relative;
-        z-index: 2;
-        display: block;
-        margin-bottom: 5px;
-        color: #604050;
-        font-size: 18px;
-        font-weight: 800;
-        line-height: 1.2;
-    }
-
-    .stat-label {
-        position: relative;
-        z-index: 2;
-        display: block;
-        color: #a08b95;
-        font-size: 7px;
-        line-height: 1.5;
-    }
-
-    /* =========================================================
-       CHART + STOCK OVERVIEW
-    ========================================================= */
-
-    .analytics-grid {
-        display: grid;
-        grid-template-columns: minmax(0, 1.65fr) minmax(280px, .75fr);
-        gap: 18px;
-        margin-bottom: 22px;
-    }
-
-    .dashboard-card {
-        overflow: hidden;
-        border: 1px solid #eee2e7;
-        border-radius: 17px;
-        background: #fff;
-        box-shadow: 0 7px 25px rgba(80, 46, 62, .04);
-    }
-
-    .card-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        padding: 17px 19px;
-        border-bottom: 1px solid #f0e6ea;
-    }
-
-    .card-header h3 {
-        margin: 0 0 4px;
-        color: #604050;
-        font-size: 11px;
-    }
-
-    .card-header p {
-        margin: 0;
-        color: #a08c95;
-        font-size: 7px;
-        line-height: 1.5;
-    }
-
-    .card-badge {
-        flex-shrink: 0;
-        padding: 5px 8px;
-        border-radius: 20px;
-        color: #8f4667;
-        background: #f9eaf0;
-        font-size: 7px;
-        font-weight: 700;
-    }
-
-    .chart-container {
-        position: relative;
-        min-height: 310px;
-        padding: 20px 18px 16px;
-    }
-
-    .chart-container canvas {
-        width: 100% !important;
-        height: 270px !important;
-    }
-
-    .stock-overview {
-        padding: 16px;
-    }
-
-    .stock-box {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        padding: 13px 14px;
-        margin-bottom: 9px;
-        border: 1px solid #eee5e9;
-        border-radius: 12px;
-        background: #fefcfd;
-    }
-
-    .stock-box:last-child {
-        margin-bottom: 0;
-    }
-
-    .stock-left {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-
-    .stock-indicator {
-        width: 9px;
-        height: 9px;
-        flex-shrink: 0;
-        border-radius: 50%;
-    }
-
-    .indicator-safe {
-        background: #77a886;
-    }
-
-    .indicator-low {
-        background: #d2a152;
-    }
-
-    .indicator-out {
-        background: #c66779;
-    }
-
-    .stock-label {
-        display: block;
-        margin-bottom: 2px;
-        color: #735866;
-        font-size: 8px;
-        font-weight: 700;
-    }
-
-    .stock-note {
-        display: block;
-        color: #aa969f;
-        font-size: 6px;
-        line-height: 1.4;
-    }
-
-    .stock-number {
-        color: #624353;
-        font-size: 17px;
-        font-weight: 800;
-    }
-
-    .stock-footer {
-        padding: 0 16px 16px;
-    }
-
-    .stock-link {
-        min-height: 35px;
-        width: 100%;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        border: 1px solid #e3d4db;
-        border-radius: 9px;
-        color: #8f4667;
-        background: #fff;
-        font-size: 7px;
-        font-weight: 700;
-        text-decoration: none;
-        transition: .2s;
-    }
-
-    .stock-link:hover {
-        border-color: #bc829b;
-        background: #fff9fb;
-    }
-
-    /* =========================================================
-       TABLES
-    ========================================================= */
-
-    .business-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 18px;
-        margin-bottom: 22px;
-    }
-
-    .table-wrapper {
-        overflow-x: auto;
-    }
-
-    .dashboard-table {
-        width: 100%;
-        min-width: 530px;
-        border-collapse: collapse;
-    }
-
-    .dashboard-table th {
-        padding: 11px 14px;
-        border-bottom: 1px solid #eee4e8;
-        color: #9c8791;
-        background: #fdfafb;
-        font-size: 6px;
-        font-weight: 700;
-        text-align: left;
-        text-transform: uppercase;
-        letter-spacing: .4px;
-    }
-
-    .dashboard-table td {
-        padding: 13px 14px;
-        border-bottom: 1px solid #f2e9ed;
-        color: #725767;
-        font-size: 7px;
-        vertical-align: middle;
-    }
-
-    .dashboard-table tbody tr:last-child td {
-        border-bottom: none;
-    }
-
-    .dashboard-table tbody tr:hover {
-        background: #fffafb;
-    }
-
-    .rank-badge {
-        width: 24px;
-        height: 24px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 8px;
-        color: #8f4667;
-        background: #f9eaf0;
-        font-size: 7px;
-        font-weight: 800;
-    }
-
-    .primary-text {
-        display: block;
-        margin-bottom: 3px;
-        color: #624353;
-        font-size: 8px;
-        font-weight: 700;
-    }
-
-    .secondary-text {
-        display: block;
-        color: #aa969f;
-        font-size: 6px;
-    }
-
-    .money-text {
-        color: #684858;
-        font-weight: 700;
-        white-space: nowrap;
-    }
-
-    /* =========================================================
-       STOCK ATTENTION
-    ========================================================= */
-
-    .stock-status {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        padding: 5px 7px;
-        border-radius: 20px;
-        font-size: 6px;
-        font-weight: 700;
-        white-space: nowrap;
-    }
-
-    .status-low {
-        color: #946920;
-        background: #fff4dc;
-    }
-
-    .status-out {
-        color: #a04b5d;
-        background: #fde9ed;
-    }
-
-    .status-dot {
-        width: 5px;
-        height: 5px;
-        border-radius: 50%;
-        background: currentColor;
-    }
-
-    /* =========================================================
-       RECENT TRANSACTIONS
-    ========================================================= */
-
-    .recent-section {
-        margin-bottom: 22px;
-    }
-
-    .transaction-status {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        padding: 5px 7px;
-        border-radius: 20px;
-        font-size: 6px;
-        font-weight: 700;
-    }
-
-    .transaction-completed {
-        color: #527b5d;
-        background: #eaf5ed;
-    }
-
-    .transaction-cancelled {
-        color: #a04b5d;
-        background: #fde9ed;
-    }
-
-    .detail-link {
-        color: #8f4667;
-        font-size: 7px;
-        font-weight: 700;
-        text-decoration: none;
-        white-space: nowrap;
-    }
-
-    .detail-link:hover {
-        text-decoration: underline;
-    }
-
-    /* =========================================================
-    AI BUSINESS ASSISTANT
-    ========================================================= */
-
-    .dashboard-ai-card {
-        position: relative;
-        overflow: hidden;
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr) auto;
-        align-items: center;
-        gap: 18px;
-        padding: 22px 24px;
-        margin-bottom: 5px;
-        border: 1px solid #eadce3;
-        border-radius: 18px;
-        background:
-            radial-gradient(
-                circle at 92% 10%,
-                rgba(143, 70, 103, 0.07),
-                transparent 28%
-            ),
-            linear-gradient(
-                135deg,
-                #ffffff 0%,
-                #fdf8fa 55%,
-                #faf0f4 100%
-            );
-        box-shadow: 0 8px 27px rgba(80, 46, 62, 0.055);
-    }
-
-    .dashboard-ai-decoration {
-        position: absolute;
-        width: 150px;
-        height: 150px;
-        right: -65px;
-        top: -75px;
-        border: 24px solid rgba(143, 70, 103, 0.035);
-        border-radius: 50%;
-        pointer-events: none;
-    }
-
-    .dashboard-ai-icon {
-        position: relative;
-        z-index: 2;
-        width: 54px;
-        height: 54px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-        border: 1px solid #ead6df;
-        border-radius: 16px;
-        color: #ffffff;
-        background:
-            linear-gradient(
-                135deg,
-                #744058,
-                #a65377
-            );
-        box-shadow: 0 9px 22px rgba(115, 61, 86, 0.18);
-        font-size: 20px;
-    }
-
-    .dashboard-ai-content {
-        position: relative;
-        z-index: 2;
-        min-width: 0;
-    }
-
-    .dashboard-ai-label {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        margin-bottom: 6px;
-        padding: 4px 8px;
-        border: 1px solid #efdde5;
-        border-radius: 20px;
-        color: #8f4667;
-        background: #fbf0f4;
-        font-size: 6px;
-        font-weight: 800;
-        letter-spacing: .5px;
-        text-transform: uppercase;
-    }
-
-    .dashboard-ai-label-dot {
-        width: 5px;
-        height: 5px;
-        border-radius: 50%;
-        background: #ad5c80;
-    }
-
-    .dashboard-ai-content h3 {
-        margin: 0 0 6px;
-        color: #5e3d4d;
-        font-size: 13px;
-    }
-
-    .dashboard-ai-content p {
-        max-width: 700px;
-        margin: 0;
-        color: #927b86;
-        font-size: 7px;
-        line-height: 1.75;
-    }
-
-    .dashboard-ai-features {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        margin-top: 10px;
-    }
-
-    .dashboard-ai-feature {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        padding: 5px 7px;
-        border: 1px solid #eee0e6;
-        border-radius: 7px;
-        color: #7f6572;
-        background: rgba(255, 255, 255, 0.75);
-        font-size: 6px;
-        font-weight: 700;
-    }
-
-    .dashboard-ai-feature::before {
-        content: "✓";
-        color: #9c5575;
-        font-weight: 800;
-    }
-
-    .dashboard-ai-action {
-        position: relative;
-        z-index: 2;
-        min-width: 125px;
+    .im-stock-list {
         display: flex;
         flex-direction: column;
-        align-items: flex-end;
-        gap: 6px;
+        gap: 12px;
     }
 
-    .dashboard-ai-status {
-        display: inline-flex;
+    .im-stock-tier {
+        display: flex;
         align-items: center;
-        gap: 6px;
-        padding: 7px 10px;
-        border: 1px solid #ead8e0;
-        border-radius: 9px;
-        color: #7c4b62;
-        background: #ffffff;
-        font-size: 7px;
-        font-weight: 700;
-        white-space: nowrap;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 16px 18px;
+        border-radius: 14px;
+        border: 1px solid var(--im-border);
+        background: var(--im-surface-alt);
     }
 
-    .dashboard-ai-status-dot {
-        width: 6px;
-        height: 6px;
+    .im-stock-tier-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .im-stock-dot {
+        width: 12px;
+        height: 12px;
         border-radius: 50%;
-        background: #c38aa3;
+        flex-shrink: 0;
     }
 
-    .dashboard-ai-note {
-        color: #ad98a2;
-        font-size: 6px;
-        text-align: right;
-    }
+    .im-stock-dot.is-safe { background: var(--im-success); box-shadow: 0 0 0 4px rgba(21, 128, 61, 0.14); }
+    .im-stock-dot.is-low { background: var(--im-warning); box-shadow: 0 0 0 4px rgba(180, 83, 9, 0.14); }
+    .im-stock-dot.is-out { background: var(--im-danger); box-shadow: 0 0 0 4px rgba(190, 18, 60, 0.14); }
 
-    .dashboard-ai-button {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 7px;
-        min-height: 34px;
-        padding: 0 12px;
-        border: 1px solid #8f4667;
-        border-radius: 9px;
-        color: #ffffff;
-        background: linear-gradient(
-            135deg,
-            #744058,
-            #a65377
-        );
-        box-shadow: 0 6px 15px rgba(115, 61, 86, 0.14);
-        font-size: 7px;
+    .im-stock-tier-name {
+        font-size: 1rem;
         font-weight: 700;
-        text-decoration: none;
-        white-space: nowrap;
-        transition:
-            transform .2s ease,
-            box-shadow .2s ease,
-            background .2s ease;
+        color: var(--im-text);
     }
 
-    .dashboard-ai-button:hover {
-        transform: translateY(-1px);
-        color: #ffffff;
-        background: linear-gradient(
-            135deg,
-            #65364d,
-            #914564
-        );
-        box-shadow: 0 9px 18px rgba(115, 61, 86, 0.20);
+    .im-stock-tier-sub {
+        font-size: 0.875rem;
+        color: var(--im-text-muted);
     }
 
-    .dashboard-ai-button span {
-        font-size: 12px;
-        line-height: 1;
+    .im-stock-tier-count {
+        font-size: 1.375rem;
+        font-weight: 800;
+        color: var(--im-text);
+        font-variant-numeric: tabular-nums;
     }
 
-    /* =========================================================
-       EMPTY STATE
-    ========================================================= */
-
-    .empty-state {
-        padding: 35px 20px;
-        text-align: center;
+    .im-item-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
     }
 
-    .empty-icon {
-        width: 44px;
-        height: 44px;
+    .im-item-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 14px 16px;
+        border: 1px solid var(--im-border);
+        border-radius: 14px;
+        background: var(--im-surface-alt);
+        transition: border-color var(--im-transition), background var(--im-transition);
+    }
+
+    .im-item-row:hover {
+        border-color: var(--im-border-strong);
+        background: var(--im-surface);
+    }
+
+    .im-item-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--im-text);
+    }
+
+    .im-item-meta {
+        font-size: 0.875rem;
+        color: var(--im-text-muted);
+        margin-top: 2px;
+    }
+
+    .im-rank-badge {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
         display: flex;
         align-items: center;
         justify-content: center;
-        margin: 0 auto 10px;
-        border-radius: 13px;
-        color: #9a6780;
-        background: #faedf2;
-        font-size: 16px;
+        font-weight: 800;
+        font-size: 0.9375rem;
+        flex-shrink: 0;
+        background: var(--im-primary-light);
+        color: var(--im-primary);
     }
 
-    .empty-state h4 {
-        margin: 0 0 5px;
-        color: #674958;
-        font-size: 9px;
+    .im-quick-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 24px;
     }
 
-    .empty-state p {
-        max-width: 310px;
-        margin: 0 auto;
-        color: #a08c95;
-        font-size: 7px;
-        line-height: 1.7;
+    .im-quick-card {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 18px;
+        border: 1px solid var(--im-border);
+        border-radius: 16px;
+        background: var(--im-surface);
+        box-shadow: var(--im-shadow-xs);
+        transition: transform var(--im-transition), border-color var(--im-transition), box-shadow var(--im-transition);
     }
 
-    /* =========================================================
-       RESPONSIVE
-    ========================================================= */
-
-    @media (max-width: 1100px) {
-        .stats-grid {
-            grid-template-columns: repeat(2, 1fr);
-        }
-
-        .analytics-grid,
-        .business-grid {
-            grid-template-columns: 1fr;
-        }
+    .im-quick-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--im-primary);
+        box-shadow: var(--im-shadow-sm);
     }
 
-    @media (max-width: 720px) {
-        .dashboard-ai-card {
-            grid-template-columns: 1fr;
-            align-items: flex-start;
-        }
+    .im-quick-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        background: var(--im-primary-light);
+        color: var(--im-primary);
+    }
 
-        .dashboard-ai-button {
-            width: 100%;
-        }
+    .im-quick-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--im-text);
+    }
 
-        .dashboard-ai-status {
-            width: 100%;
-            justify-content: center;
-        }
+    .im-quick-sub {
+        font-size: 0.875rem;
+        color: var(--im-text-muted);
+    }
 
-        .dashboard-ai-note {
-            width: 100%;
-            text-align: center;
-        }
-
-        .dashboard-ai-icon {
-            width: 48px;
-            height: 48px;
-        }
-
-        .dashboard-ai-action {
-            width: 100%;
-            align-items: flex-start;
-        }
-
-        .dashboard-ai-note {
-            text-align: left;
-        }
-
-        .hero-summary {
-            width: 100%;
-            min-width: 0;
-        }
-
-        .stats-grid {
+    @media (max-width: 1120px) {
+        .im-dash-grid-2,
+        .im-dash-equal-2 {
             grid-template-columns: 1fr;
         }
 
-        .section-heading {
-            align-items: flex-start;
-            flex-direction: column;
+        .im-quick-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 640px) {
+        .im-quick-grid {
+            grid-template-columns: 1fr;
         }
     }
 </style>
 @endpush
 
-
 @section('content')
 
-<div class="dashboard-page">
-
-    {{-- =====================================================
-         HERO
-    ====================================================== --}}
-    <section class="dashboard-hero">
-
-        <div class="hero-content">
-
-            <div class="hero-badge">
-                <span class="hero-badge-dot"></span>
-                Business Overview
+    {{-- HERO --}}
+    <section class="im-hero">
+        <div class="im-hero-content">
+            <div class="im-hero-badge">
+                <x-icon name="sparkles" size="16" />
+                <span>Executive Business Overview</span>
             </div>
-
-            <h1>
-                Selamat datang, {{ auth()->user()->name }}!
-            </h1>
-
-            <p>
-                Pantau aktivitas penjualan, kondisi persediaan,
-                pelanggan, dan performa produk IntanMitha Collection
-                melalui satu dashboard bisnis yang terintegrasi.
+            <h1 class="im-hero-title">Selamat Datang, {{ auth()->user()->name }}</h1>
+            <p class="im-hero-desc">
+                Pantau performa penjualan, kondisi stok produk, pelanggan, dan aktivitas
+                transaksi IntanMitha Collection secara real-time dalam satu tampilan terpusat.
             </p>
-
         </div>
 
-
-        <div class="hero-summary">
-
-            <span class="hero-summary-label">
-                Penjualan Hari Ini
+        <div class="im-hero-summary">
+            <span class="im-hero-summary-label">Penjualan Hari Ini</span>
+            <span class="im-hero-summary-value">Rp {{ number_format($todaySales, 0, ',', '.') }}</span>
+            <span class="im-hero-summary-note">
+                {{ number_format($todayTransactions, 0, ',', '.') }} transaksi selesai hari ini
             </span>
-
-            <strong class="hero-summary-value">
-                Rp{{ number_format(
-                    (float) $todaySales,
-                    0,
-                    ',',
-                    '.'
-                ) }}
-            </strong>
-
-            <span class="hero-summary-note">
-                {{ number_format(
-                    $todayTransactions,
-                    0,
-                    ',',
-                    '.'
-                ) }}
-                transaksi berhasil hari ini
-            </span>
-
         </div>
-
     </section>
 
+    {{-- MAIN STATS --}}
+    <section class="im-stats-grid">
+        <article class="im-stat-card">
+            <div class="im-stat-top">
+                <span class="im-stat-label">Total Pendapatan</span>
+                <div class="im-stat-icon">
+                    <x-icon name="wallet" size="22" />
+                </div>
+            </div>
+            <div class="im-stat-value">Rp {{ number_format($totalSales, 0, ',', '.') }}</div>
+            <div class="im-stat-note">Akumulasi seluruh transaksi selesai</div>
+        </article>
 
-    {{-- =====================================================
-         RINGKASAN BISNIS
-    ====================================================== --}}
-    <div class="section-heading">
+        <article class="im-stat-card is-teal">
+            <div class="im-stat-top">
+                <span class="im-stat-label">Total Transaksi</span>
+                <div class="im-stat-icon">
+                    <x-icon name="shopping-bag" size="22" />
+                </div>
+            </div>
+            <div class="im-stat-value">{{ number_format($totalTransactions, 0, ',', '.') }}</div>
+            <div class="im-stat-note">Transaksi berstatus selesai</div>
+        </article>
 
-        <div>
-            <h2>Ringkasan Bisnis</h2>
+        <article class="im-stat-card is-gold">
+            <div class="im-stat-top">
+                <span class="im-stat-label">Total Pelanggan</span>
+                <div class="im-stat-icon">
+                    <x-icon name="users" size="22" />
+                </div>
+            </div>
+            <div class="im-stat-value">{{ number_format($totalCustomers, 0, ',', '.') }}</div>
+            <div class="im-stat-note">Pelanggan terdaftar di sistem</div>
+        </article>
 
-            <p>
-                Data utama bisnis berdasarkan transaksi
-                dan data yang tersimpan di InoMitha.
-            </p>
-        </div>
+        <article class="im-stat-card is-navy">
+            <div class="im-stat-top">
+                <span class="im-stat-label">Produk Aktif</span>
+                <div class="im-stat-icon">
+                    <x-icon name="package" size="22" />
+                </div>
+            </div>
+            <div class="im-stat-value">{{ number_format($activeProducts, 0, ',', '.') }}</div>
+            <div class="im-stat-note">Produk siap jual di katalog</div>
+        </article>
+    </section>
 
-        <a
-            href="{{ route('reports.index') }}"
-            class="section-link"
-        >
-            Lihat Laporan Lengkap
+    {{-- QUICK ACTIONS --}}
+    <section class="im-quick-grid">
+        <a href="{{ route('sales.create') }}" class="im-quick-card">
+            <div class="im-quick-icon">
+                <x-icon name="plus" size="22" />
+            </div>
+            <div>
+                <div class="im-quick-title">Buat Penjualan</div>
+                <div class="im-quick-sub">Catat transaksi baru</div>
+            </div>
         </a>
 
-    </div>
-
-
-    <div class="stats-grid">
-
-        {{-- TOTAL PENJUALAN --}}
-        <article class="stat-card">
-
-            <div class="stat-top">
-
-                <div class="stat-icon">
-                    Rp
-                </div>
-
-                <span class="stat-tag">
-                    Revenue
-                </span>
-
+        <a href="{{ route('products.index') }}" class="im-quick-card">
+            <div class="im-quick-icon" style="background: var(--im-teal-light); color: var(--im-teal);">
+                <x-icon name="package" size="22" />
             </div>
-
-            <strong class="stat-value">
-                Rp{{ number_format(
-                    (float) $totalSales,
-                    0,
-                    ',',
-                    '.'
-                ) }}
-            </strong>
-
-            <span class="stat-label">
-                Total penjualan dari seluruh transaksi selesai.
-            </span>
-
-        </article>
-
-
-        {{-- TOTAL TRANSAKSI --}}
-        <article class="stat-card">
-
-            <div class="stat-top">
-
-                <div class="stat-icon">
-                    #
-                </div>
-
-                <span class="stat-tag">
-                    Transaction
-                </span>
-
-            </div>
-
-            <strong class="stat-value">
-                {{ number_format(
-                    $totalTransactions,
-                    0,
-                    ',',
-                    '.'
-                ) }}
-            </strong>
-
-            <span class="stat-label">
-                Total transaksi penjualan yang berhasil.
-            </span>
-
-        </article>
-
-
-        {{-- TOTAL PELANGGAN --}}
-        <article class="stat-card">
-
-            <div class="stat-top">
-
-                <div class="stat-icon">
-                    ♙
-                </div>
-
-                <span class="stat-tag">
-                    Customer
-                </span>
-
-            </div>
-
-            <strong class="stat-value">
-                {{ number_format(
-                    $totalCustomers,
-                    0,
-                    ',',
-                    '.'
-                ) }}
-            </strong>
-
-            <span class="stat-label">
-                Pelanggan yang telah terdaftar di sistem.
-            </span>
-
-        </article>
-
-
-        {{-- PRODUK AKTIF --}}
-        <article class="stat-card">
-
-            <div class="stat-top">
-
-                <div class="stat-icon">
-                    ◇
-                </div>
-
-                <span class="stat-tag">
-                    Product
-                </span>
-
-            </div>
-
-            <strong class="stat-value">
-                {{ number_format(
-                    $activeProducts,
-                    0,
-                    ',',
-                    '.'
-                ) }}
-            </strong>
-
-            <span class="stat-label">
-                Produk yang saat ini berstatus aktif.
-            </span>
-
-        </article>
-
-    </div>
-
-
-    {{-- =====================================================
-         GRAFIK + KONDISI STOK
-    ====================================================== --}}
-    <div class="analytics-grid">
-
-        {{-- GRAFIK --}}
-        <section class="dashboard-card">
-
-                <div class="card-header">
-
-                    <div>
-                        <h3>Tren Penjualan</h3>
-
-                        <p>
-                            Pendapatan dari transaksi selesai
-                            selama 6 bulan terakhir.
-                        </p>
-                    </div>
-
-                    <span class="card-badge">
-                        6 Bulan
-                    </span>
-
-                </div>
-
-            <div class="chart-container">
-                <canvas id="salesChart"></canvas>
-            </div>
-
-        </section>
-
-
-        {{-- STOCK OVERVIEW --}}
-        <section class="dashboard-card">
-
-            <div class="card-header">
-
-                <div>
-                    <h3>Kondisi Persediaan</h3>
-
-                    <p>
-                        Status stok seluruh produk aktif.
-                    </p>
-                </div>
-
-                <span class="card-badge">
-                    Live Stock
-                </span>
-
-            </div>
-
-
-            <div class="stock-overview">
-
-                {{-- AMAN --}}
-                <div class="stock-box">
-
-                    <div class="stock-left">
-
-                        <span
-                            class="stock-indicator indicator-safe"
-                        ></span>
-
-                        <div>
-                            <span class="stock-label">
-                                Stok Aman
-                            </span>
-
-                            <span class="stock-note">
-                                Di atas stok minimum
-                            </span>
-                        </div>
-
-                    </div>
-
-                    <strong class="stock-number">
-                        {{ $safeStockCount }}
-                    </strong>
-
-                </div>
-
-
-                {{-- MENIPIS --}}
-                <div class="stock-box">
-
-                    <div class="stock-left">
-
-                        <span
-                            class="stock-indicator indicator-low"
-                        ></span>
-
-                        <div>
-                            <span class="stock-label">
-                                Stok Menipis
-                            </span>
-
-                            <span class="stock-note">
-                                Masih tersedia, perlu perhatian
-                            </span>
-                        </div>
-
-                    </div>
-
-                    <strong class="stock-number">
-                        {{ $lowStockCount }}
-                    </strong>
-
-                </div>
-
-
-                {{-- HABIS --}}
-                <div class="stock-box">
-
-                    <div class="stock-left">
-
-                        <span
-                            class="stock-indicator indicator-out"
-                        ></span>
-
-                        <div>
-                            <span class="stock-label">
-                                Stok Habis
-                            </span>
-
-                            <span class="stock-note">
-                                Stok produk sama dengan nol
-                            </span>
-                        </div>
-
-                    </div>
-
-                    <strong class="stock-number">
-                        {{ $outOfStockCount }}
-                    </strong>
-
-                </div>
-
-            </div>
-
-
-            <div class="stock-footer">
-
-                <a
-                    href="{{ route('inventory.index') }}"
-                    class="stock-link"
-                >
-                    Kelola Persediaan
-                </a>
-
-            </div>
-
-        </section>
-
-    </div>
-
-
-    {{-- =====================================================
-         PRODUK TERLARIS + STOK PERLU PERHATIAN
-    ====================================================== --}}
-    <div class="business-grid">
-
-        {{-- PRODUK TERLARIS --}}
-        <section class="dashboard-card">
-
-            <div class="card-header">
-
-                <div>
-                    <h3>Produk Terlaris</h3>
-
-                    <p>
-                        Produk dengan jumlah penjualan tertinggi.
-                    </p>
-                </div>
-
-                <span class="card-badge">
-                    Top 5
-                </span>
-
-            </div>
-
-
-            @if ($bestSellingProducts->isNotEmpty())
-
-                <div class="table-wrapper">
-
-                    <table class="dashboard-table">
-
-                        <thead>
-                            <tr>
-                                <th>Rank</th>
-                                <th>Produk</th>
-                                <th>Terjual</th>
-                                <th>Pendapatan</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-
-                            @foreach ($bestSellingProducts as $index => $item)
-
-                                <tr>
-
-                                    <td>
-                                        <span class="rank-badge">
-                                            {{ $index + 1 }}
-                                        </span>
-                                    </td>
-
-                                    <td>
-
-                                        <span class="primary-text">
-                                            {{ $item->product?->name ?? 'Produk Tidak Tersedia' }}
-                                        </span>
-
-                                        <span class="secondary-text">
-                                            {{ $item->product?->category?->name ?? '-' }}
-                                        </span>
-
-                                    </td>
-
-                                    <td>
-                                        <strong>
-                                            {{ number_format(
-                                                $item->total_quantity,
-                                                0,
-                                                ',',
-                                                '.'
-                                            ) }}
-                                        </strong>
-                                        item
-                                    </td>
-
-                                    <td>
-                                        <span class="money-text">
-                                            Rp{{ number_format(
-                                                (float) $item->total_revenue,
-                                                0,
-                                                ',',
-                                                '.'
-                                            ) }}
-                                        </span>
-                                    </td>
-
-                                </tr>
-
-                            @endforeach
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-
-            @else
-
-                <div class="empty-state">
-
-                    <div class="empty-icon">
-                        ◇
-                    </div>
-
-                    <h4>Belum Ada Produk Terlaris</h4>
-
-                    <p>
-                        Data akan muncul setelah terdapat
-                        transaksi penjualan yang berhasil.
-                    </p>
-
-                </div>
-
-            @endif
-
-        </section>
-
-
-        {{-- STOK PERLU PERHATIAN --}}
-        <section class="dashboard-card">
-
-            <div class="card-header">
-
-                <div>
-                    <h3>Stok Perlu Perhatian</h3>
-
-                    <p>
-                        Produk dengan stok menipis atau habis.
-                    </p>
-                </div>
-
-                <span class="card-badge">
-                    Maks. 5
-                </span>
-
-            </div>
-
-
-            @if ($stockAttentionProducts->isNotEmpty())
-
-                <div class="table-wrapper">
-
-                    <table class="dashboard-table">
-
-                        <thead>
-                            <tr>
-                                <th>Produk</th>
-                                <th>Stok</th>
-                                <th>Minimum</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-
-                            @foreach ($stockAttentionProducts as $product)
-
-                                <tr>
-
-                                    <td>
-
-                                        <span class="primary-text">
-                                            {{ $product->name }}
-                                        </span>
-
-                                        <span class="secondary-text">
-                                            {{ $product->category?->name ?? '-' }}
-                                            ·
-                                            {{ $product->product_code }}
-                                        </span>
-
-                                    </td>
-
-                                    <td>
-                                        <strong>
-                                            {{ $product->stock }}
-                                        </strong>
-                                    </td>
-
-                                    <td>
-                                        {{ $product->minimum_stock }}
-                                    </td>
-
-                                    <td>
-
-                                        @if ($product->stock == 0)
-
-                                            <span class="stock-status status-out">
-
-                                                <span class="status-dot"></span>
-
-                                                Stok Habis
-
-                                            </span>
-
-                                        @else
-
-                                            <span class="stock-status status-low">
-
-                                                <span class="status-dot"></span>
-
-                                                Stok Menipis
-
-                                            </span>
-
-                                        @endif
-
-                                    </td>
-
-                                </tr>
-
-                            @endforeach
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-
-            @else
-
-                <div class="empty-state">
-
-                    <div class="empty-icon">
-                        ✓
-                    </div>
-
-                    <h4>Semua Stok Aman</h4>
-
-                    <p>
-                        Tidak ada produk aktif dengan stok
-                        menipis maupun stok habis.
-                    </p>
-
-                </div>
-
-            @endif
-
-        </section>
-
-    </div>
-
-
-    {{-- =====================================================
-         TRANSAKSI TERBARU
-    ====================================================== --}}
-    <section class="recent-section">
-
-        <div class="section-heading">
-
             <div>
-                <h2>Transaksi Terbaru</h2>
-
-                <p>
-                    Aktivitas transaksi penjualan terbaru
-                    yang tersimpan di InoMitha.
-                </p>
+                <div class="im-quick-title">Kelola Produk</div>
+                <div class="im-quick-sub">Katalog &amp; kategori</div>
             </div>
+        </a>
 
-            <a
-                href="{{ route('sales.index') }}"
-                class="section-link"
-            >
-                Lihat Semua Transaksi
-            </a>
+        <a href="{{ route('inventory.index') }}" class="im-quick-card">
+            <div class="im-quick-icon" style="background: var(--im-gold-light); color: var(--im-gold-dark);">
+                <x-icon name="warehouse" size="22" />
+            </div>
+            <div>
+                <div class="im-quick-title">Cek Persediaan</div>
+                <div class="im-quick-sub">Pantau stok masuk/keluar</div>
+            </div>
+        </a>
 
+        <a href="{{ route('reports.index') }}" class="im-quick-card">
+            <div class="im-quick-icon" style="background: var(--im-navy-light); color: var(--im-navy);">
+                <x-icon name="bar-chart-3" size="22" />
+            </div>
+            <div>
+                <div class="im-quick-title">Lihat Laporan</div>
+                <div class="im-quick-sub">Analisis &amp; cetak</div>
+            </div>
+        </a>
+    </section>
+
+    {{-- CHART + STOCK OVERVIEW --}}
+    <section class="im-dash-grid-2">
+        <div class="im-card" style="margin-bottom: 0;">
+            <div class="im-card-header">
+                <div>
+                    <h3 class="im-card-title">
+                        <x-icon name="trending-up" size="20" />
+                        <span>Tren Penjualan 6 Bulan Terakhir</span>
+                    </h3>
+                    <p class="im-card-sub">Grafik pendapatan bulanan dari transaksi selesai</p>
+                </div>
+                <a href="{{ route('reports.index') }}" class="im-btn im-btn-secondary im-btn-sm">
+                    Detail Laporan
+                </a>
+            </div>
+            <div class="im-card-body">
+                <div class="im-chart-wrap">
+                    <canvas id="salesChart"></canvas>
+                </div>
+            </div>
         </div>
 
-
-        <section class="dashboard-card">
-
-            @if ($recentSales->isNotEmpty())
-
-                <div class="table-wrapper">
-
-                    <table class="dashboard-table">
-
-                        <thead>
-                            <tr>
-                                <th>Invoice</th>
-                                <th>Tanggal</th>
-                                <th>Pelanggan</th>
-                                <th>Item</th>
-                                <th>Total</th>
-                                <th>Status</th>
-                                <th>Detail</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-
-                            @foreach ($recentSales as $sale)
-
-                                <tr>
-
-                                    <td>
-                                        <span class="primary-text">
-                                            {{ $sale->invoice_number }}
-                                        </span>
-                                    </td>
-
-                                    <td>
-
-                                        <span class="primary-text">
-                                            {{ $sale->sale_date->format('d M Y') }}
-                                        </span>
-
-                                        <span class="secondary-text">
-                                            {{ $sale->sale_date->format('H:i') }} WIB
-                                        </span>
-
-                                    </td>
-
-                                    <td>
-
-                                        <span class="primary-text">
-                                            {{ $sale->customer?->name ?? 'Pelanggan Umum' }}
-                                        </span>
-
-                                        <span class="secondary-text">
-                                            {{ $sale->customer?->customer_code ?? 'Non-Member' }}
-                                        </span>
-
-                                    </td>
-
-                                    <td>
-                                        {{ $sale->items_count }}
-                                        jenis
-                                    </td>
-
-                                    <td>
-
-                                        <span class="money-text">
-                                            Rp{{ number_format(
-                                                (float) $sale->total_amount,
-                                                0,
-                                                ',',
-                                                '.'
-                                            ) }}
-                                        </span>
-
-                                    </td>
-
-                                    <td>
-
-                                        @if ($sale->status === 'completed')
-
-                                            <span
-                                                class="transaction-status transaction-completed"
-                                            >
-                                                <span class="status-dot"></span>
-                                                Selesai
-                                            </span>
-
-                                        @else
-
-                                            <span
-                                                class="transaction-status transaction-cancelled"
-                                            >
-                                                <span class="status-dot"></span>
-                                                Dibatalkan
-                                            </span>
-
-                                        @endif
-
-                                    </td>
-
-                                    <td>
-
-                                        <a
-                                            href="{{ route('sales.show', $sale) }}"
-                                            class="detail-link"
-                                        >
-                                            Lihat Detail
-                                        </a>
-
-                                    </td>
-
-                                </tr>
-
-                            @endforeach
-
-                        </tbody>
-
-                    </table>
-
+        <div class="im-card" style="margin-bottom: 0;">
+            <div class="im-card-header">
+                <div>
+                    <h3 class="im-card-title">
+                        <x-icon name="warehouse" size="20" />
+                        <span>Status Persediaan</span>
+                    </h3>
+                    <p class="im-card-sub">Distribusi kondisi stok produk aktif</p>
                 </div>
-
-            @else
-
-                <div class="empty-state">
-
-                    <div class="empty-icon">
-                        ▤
+                <a href="{{ route('inventory.index') }}" class="im-btn im-btn-secondary im-btn-sm">
+                    Persediaan
+                </a>
+            </div>
+            <div class="im-card-body">
+                <div class="im-stock-list">
+                    <div class="im-stock-tier">
+                        <div class="im-stock-tier-left">
+                            <span class="im-stock-dot is-safe"></span>
+                            <div>
+                                <div class="im-stock-tier-name">Stok Aman</div>
+                                <div class="im-stock-tier-sub">Di atas batas minimum</div>
+                            </div>
+                        </div>
+                        <div class="im-stock-tier-count">{{ number_format($safeStockCount, 0, ',', '.') }}</div>
                     </div>
 
-                    <h4>Belum Ada Transaksi</h4>
+                    <div class="im-stock-tier">
+                        <div class="im-stock-tier-left">
+                            <span class="im-stock-dot is-low"></span>
+                            <div>
+                                <div class="im-stock-tier-name">Stok Menipis</div>
+                                <div class="im-stock-tier-sub">Perlu segera restok</div>
+                            </div>
+                        </div>
+                        <div class="im-stock-tier-count">{{ number_format($lowStockCount, 0, ',', '.') }}</div>
+                    </div>
 
-                    <p>
-                        Transaksi terbaru akan muncul setelah
-                        terdapat transaksi penjualan.
-                    </p>
-
+                    <div class="im-stock-tier">
+                        <div class="im-stock-tier-left">
+                            <span class="im-stock-dot is-out"></span>
+                            <div>
+                                <div class="im-stock-tier-name">Stok Habis</div>
+                                <div class="im-stock-tier-sub">Tidak tersedia (0 unit)</div>
+                            </div>
+                        </div>
+                        <div class="im-stock-tier-count">{{ number_format($outOfStockCount, 0, ',', '.') }}</div>
+                    </div>
                 </div>
-
-            @endif
-
-        </section>
-
-    </section>
-
-
-    {{-- =====================================================
-        AI BUSINESS ASSISTANT
-    ====================================================== --}}
-    <section class="dashboard-ai-card">
-
-        <div class="dashboard-ai-decoration"></div>
-
-
-        <div class="dashboard-ai-icon">
-            ✦
-        </div>
-
-
-        <div class="dashboard-ai-content">
-
-            <span class="dashboard-ai-label">
-
-                <span class="dashboard-ai-label-dot"></span>
-
-                Artificial Intelligence
-
-            </span>
-
-
-            <h3>
-                AI Business Assistant
-            </h3>
-
-
-            <p>
-                Asisten bisnis cerdas InoMitha yang dirancang untuk
-                membantu membaca kondisi bisnis dan memberikan
-                rekomendasi berdasarkan data IntanMitha Collection.
-            </p>
-
-
-            <div class="dashboard-ai-features">
-
-                <span class="dashboard-ai-feature">
-                    Analisis Penjualan
-                </span>
-
-                <span class="dashboard-ai-feature">
-                    Ide Promosi
-                </span>
-
-                <span class="dashboard-ai-feature">
-                    Rekomendasi Stok
-                </span>
-
             </div>
-
         </div>
-
-        <div class="dashboard-ai-action">
-
-            <span class="dashboard-ai-status">
-
-                <span class="dashboard-ai-status-dot"></span>
-
-                Gemini AI Aktif
-
-            </span>
-
-            <a
-                href="{{ route('ai.index') }}"
-                class="dashboard-ai-button"
-            >
-                Buka AI Assistant
-                <span>›</span>
-            </a>
-
-            <span class="dashboard-ai-note">
-                Powered by Gemini AI
-            </span>
-
-        </div>
-
     </section>
 
-</div>
+    {{-- STOCK ATTENTION & BEST SELLERS --}}
+    <section class="im-dash-equal-2">
+        <div class="im-card" style="margin-bottom: 0;">
+            <div class="im-card-header">
+                <div>
+                    <h3 class="im-card-title">
+                        <x-icon name="alert-triangle" size="20" />
+                        <span>Perhatian Stok</span>
+                    </h3>
+                    <p class="im-card-sub">Produk dengan stok menipis atau habis</p>
+                </div>
+                <a href="{{ route('inventory.stock-in.create') }}" class="im-btn im-btn-teal im-btn-sm">
+                    <x-icon name="plus" size="16" />
+                    <span>Stok Masuk</span>
+                </a>
+            </div>
+            <div class="im-card-body">
+                @if ($stockAttentionProducts->isEmpty())
+                    <div class="im-empty">
+                        <div class="im-empty-icon">
+                            <x-icon name="check-circle-2" size="26" />
+                        </div>
+                        <h4>Semua Stok Aman</h4>
+                        <p>Tidak ada produk yang membutuhkan penambahan stok saat ini.</p>
+                    </div>
+                @else
+                    <div class="im-item-list">
+                        @foreach ($stockAttentionProducts as $product)
+                            <div class="im-item-row">
+                                <div>
+                                    <div class="im-item-title">{{ $product->name }}</div>
+                                    <div class="im-item-meta">
+                                        {{ $product->category->name ?? 'Tanpa Kategori' }} &middot; Minimum: {{ $product->minimum_stock }}
+                                    </div>
+                                </div>
+                                @if ($product->stock <= 0)
+                                    <span class="im-badge im-badge-danger">Habis (0)</span>
+                                @else
+                                    <span class="im-badge im-badge-warning">Sisa {{ $product->stock }}</span>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+        </div>
+
+        <div class="im-card" style="margin-bottom: 0;">
+            <div class="im-card-header">
+                <div>
+                    <h3 class="im-card-title">
+                        <x-icon name="award" size="20" />
+                        <span>Produk Terlaris</span>
+                    </h3>
+                    <p class="im-card-sub">5 produk dengan penjualan tertinggi</p>
+                </div>
+                <a href="{{ route('products.index') }}" class="im-btn im-btn-secondary im-btn-sm">
+                    Lihat Produk
+                </a>
+            </div>
+            <div class="im-card-body">
+                @if ($bestSellingProducts->isEmpty())
+                    <div class="im-empty">
+                        <div class="im-empty-icon">
+                            <x-icon name="package" size="26" />
+                        </div>
+                        <h4>Belum Ada Data Penjualan</h4>
+                        <p>Data produk terlaris akan muncul setelah transaksi selesai tercatat.</p>
+                    </div>
+                @else
+                    <div class="im-item-list">
+                        @foreach ($bestSellingProducts as $index => $item)
+                            <div class="im-item-row">
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    <span class="im-rank-badge">#{{ $index + 1 }}</span>
+                                    <div>
+                                        <div class="im-item-title">{{ $item->product->name ?? 'Produk Dihapus' }}</div>
+                                        <div class="im-item-meta">
+                                            {{ $item->product->category->name ?? 'Tanpa Kategori' }} &middot;
+                                            Rp {{ number_format($item->total_revenue, 0, ',', '.') }}
+                                        </div>
+                                    </div>
+                                </div>
+                                <span class="im-badge im-badge-teal im-tabular">
+                                    {{ number_format($item->total_quantity, 0, ',', '.') }} terjual
+                                </span>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+        </div>
+    </section>
+
+    {{-- RECENT TRANSACTIONS --}}
+    <section class="im-card">
+        <div class="im-card-header">
+            <div>
+                <h3 class="im-card-title">
+                    <x-icon name="receipt" size="20" />
+                    <span>Transaksi Terbaru</span>
+                </h3>
+                <p class="im-card-sub">5 aktivitas transaksi penjualan terakhir</p>
+            </div>
+            <a href="{{ route('sales.index') }}" class="im-btn im-btn-primary im-btn-sm">
+                Semua Transaksi
+            </a>
+        </div>
+
+        @if ($recentSales->isEmpty())
+            <div class="im-empty">
+                <div class="im-empty-icon">
+                    <x-icon name="shopping-bag" size="26" />
+                </div>
+                <h4>Belum Ada Transaksi</h4>
+                <p>Transaksi penjualan yang baru dibuat akan tampil di sini.</p>
+            </div>
+        @else
+            <div class="im-table-wrap">
+                <table class="im-table">
+                    <thead>
+                        <tr>
+                            <th>Kode Invoice</th>
+                            <th>Tanggal</th>
+                            <th>Pelanggan</th>
+                            <th>Petugas</th>
+                            <th>Item</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($recentSales as $sale)
+                            <tr>
+                                <td class="im-tabular">
+                                    <strong>{{ $sale->invoice_number }}</strong>
+                                </td>
+                                <td class="im-tabular">
+                                    {{ \Carbon\Carbon::parse($sale->sale_date)->format('d M Y, H:i') }}
+                                </td>
+                                <td>{{ $sale->customer->name ?? 'Pelanggan Umum' }}</td>
+                                <td>{{ $sale->user->name ?? '-' }}</td>
+                                <td class="im-tabular">{{ $sale->items_count }} item</td>
+                                <td class="im-tabular">
+                                    <strong>Rp {{ number_format($sale->total_amount, 0, ',', '.') }}</strong>
+                                </td>
+                                <td>
+                                    @if ($sale->status === 'completed')
+                                        <span class="im-badge im-badge-success">Selesai</span>
+                                    @else
+                                        <span class="im-badge im-badge-danger">Dibatalkan</span>
+                                    @endif
+                                </td>
+                                <td>
+                                    <a href="{{ route('sales.show', $sale) }}" class="im-btn im-btn-secondary im-btn-sm">
+                                        <x-icon name="eye" size="16" />
+                                        <span>Detail</span>
+                                    </a>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </section>
 
 @endsection
 
-
 @push('scripts')
-
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', function () {
+    const chartElement = document.getElementById('salesChart');
+    if (!chartElement || typeof Chart === 'undefined') return;
 
-        const chartElement = document.getElementById('salesChart');
+    const chartLabels = @json($chartLabels);
+    const chartSales = @json($chartSales);
+    const chartTransactions = @json($chartTransactions);
 
-        if (!chartElement) {
-            return;
-        }
+    const ctx = chartElement.getContext('2d');
+    const gradient = ctx.createLinearGradient(0, 0, 0, 320);
+    gradient.addColorStop(0, 'rgba(107, 36, 71, 0.28)');
+    gradient.addColorStop(1, 'rgba(107, 36, 71, 0.02)');
 
-        const chartLabels = @json($chartLabels);
-        const chartSales = @json($chartSales);
-        const chartTransactions = @json($chartTransactions);
-
-        const context = chartElement.getContext('2d');
-
-        const gradient = context.createLinearGradient(
-            0,
-            0,
-            0,
-            270
-        );
-
-        gradient.addColorStop(
-            0,
-            'rgba(143, 70, 103, 0.25)'
-        );
-
-        gradient.addColorStop(
-            1,
-            'rgba(143, 70, 103, 0.01)'
-        );
-
-
-        new Chart(context, {
-
-            type: 'line',
-
-            data: {
-
-                labels: chartLabels,
-
-                datasets: [
-                    {
-                        label: 'Penjualan',
-
-                        data: chartSales,
-
-                        borderColor: '#8f4667',
-
-                        backgroundColor: gradient,
-
-                        fill: true,
-
-                        borderWidth: 2,
-
-                        pointRadius: 3,
-
-                        pointHoverRadius: 5,
-
-                        pointBackgroundColor: '#8f4667',
-
-                        pointBorderColor: '#ffffff',
-
-                        pointBorderWidth: 2,
-
-                        tension: 0.38
-                    }
-                ]
-
-            },
-
-            options: {
-
-                responsive: true,
-
-                maintainAspectRatio: false,
-
-                interaction: {
-                    intersect: false,
-                    mode: 'index'
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: chartLabels,
+            datasets: [{
+                label: 'Pendapatan (Rp)',
+                data: chartSales,
+                borderColor: '#6b2447',
+                backgroundColor: gradient,
+                borderWidth: 3,
+                fill: true,
+                tension: 0.35,
+                pointBackgroundColor: '#ffffff',
+                pointBorderColor: '#6b2447',
+                pointBorderWidth: 3,
+                pointRadius: 5,
+                pointHoverRadius: 7
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
                 },
-
-                plugins: {
-
-                    legend: {
-                        display: false
-                    },
-
-                    tooltip: {
-
-                        backgroundColor: '#604050',
-
-                        titleColor: '#ffffff',
-
-                        bodyColor: '#ffffff',
-
-                        padding: 10,
-
-                        displayColors: false,
-
-                        callbacks: {
-
-                            label: function (context) {
-
-                                const value =
-                                    Number(context.raw || 0);
-
-                                const transactionCount =
-                                    chartTransactions[
-                                        context.dataIndex
-                                    ] ?? 0;
-
-                                return [
-                                    'Penjualan: Rp' +
-                                    value.toLocaleString('id-ID'),
-
-                                    'Transaksi: ' +
-                                    transactionCount
-                                ];
-                            }
-
+                tooltip: {
+                    backgroundColor: '#260d1b',
+                    titleFont: { size: 14, weight: '700' },
+                    bodyFont: { size: 14 },
+                    padding: 12,
+                    cornerRadius: 10,
+                    callbacks: {
+                        label: function (context) {
+                            const val = Number(context.raw || 0).toLocaleString('id-ID');
+                            const txCount = chartTransactions[context.dataIndex] || 0;
+                            return 'Rp ' + val + ' (' + txCount + ' transaksi)';
                         }
-
                     }
-
-                },
-
-                scales: {
-
-                    x: {
-
-                        grid: {
-                            display: false
-                        },
-
-                        border: {
-                            display: false
-                        },
-
-                        ticks: {
-                            color: '#a08b95',
-                            font: {
-                                size: 9
-                            }
-                        }
-
-                    },
-
-                    y: {
-
-                        beginAtZero: true,
-
-                        border: {
-                            display: false
-                        },
-
-                        grid: {
-                            color: 'rgba(143, 70, 103, 0.07)'
-                        },
-
-                        ticks: {
-
-                            color: '#a08b95',
-
-                            font: {
-                                size: 9
-                            },
-
-                            callback: function (value) {
-
-                                if (value >= 1000000) {
-                                    return 'Rp' +
-                                        (value / 1000000) +
-                                        ' jt';
-                                }
-
-                                if (value >= 1000) {
-                                    return 'Rp' +
-                                        (value / 1000) +
-                                        ' rb';
-                                }
-
-                                return 'Rp' + value;
-                            }
-
-                        }
-
-                    }
-
                 }
-
+            },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: {
+                        color: '#463845',
+                        font: { size: 13, weight: '600' }
+                    }
+                },
+                y: {
+                    beginAtZero: true,
+                    grid: { color: '#efe8ed' },
+                    ticks: {
+                        color: '#463845',
+                        font: { size: 13, weight: '600' },
+                        callback: function (value) {
+                            return 'Rp ' + Number(value).toLocaleString('id-ID');
+                        }
+                    }
+                }
             }
-
-        });
-
+        }
     });
+});
 </script>
-
 @endpush
