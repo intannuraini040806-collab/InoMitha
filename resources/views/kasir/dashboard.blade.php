@@ -78,7 +78,7 @@
                 <x-icon name="store" size="16" />
                 <span>Workspace Petugas</span>
             </div>
-            <h1 class="im-hero-title">Selamat Datang, {{ auth()->user()->name }}</h1>
+            <h1 class="im-hero-title">Selamat Datang, {{ auth()->user()->name }}!</h1>
             <p class="im-hero-desc">
                 Kelola transaksi penjualan pelanggan, periksa katalog produk, dan catat
                 pergerakan stok harian IntanMitha Collection dengan cepat dan akurat.

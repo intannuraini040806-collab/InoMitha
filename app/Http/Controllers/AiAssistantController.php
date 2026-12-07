@@ -250,218 +250,66 @@ class AiAssistantController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Mengirim Permintaan ke Gemini
+        | Mengirim Permintaan ke Gemini (dengan retry & fallback model)
         |--------------------------------------------------------------------------
         */
 
-        try {
-
-            $response = Http::timeout(60)
-                ->acceptJson()
-                ->withHeaders([
-                    'x-goog-api-key' =>
-                        $apiKey,
-                ])
-                ->post(
-                    'https://generativelanguage.googleapis.com/v1beta/models/'
-                    . $model
-                    . ':generateContent',
-                    [
-                        'contents' => [
-                            [
-                                'role' => 'user',
-
-                                'parts' => [
-                                    [
-                                        'text' =>
-                                            $prompt,
-                                    ],
-                                ],
-                            ],
-                        ],
-
-                        'generationConfig' => [
-                            'temperature' => 0.5,
-                            'maxOutputTokens' => 3072,
-                        ],
-                    ]
-                );
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | Jika Gemini Mengembalikan Error
-            |--------------------------------------------------------------------------
-            */
-
-            if ($response->failed()) {
-
-                Log::error(
-                    'Gemini API Error',
-                    [
-                        'status' =>
-                            $response->status(),
-
-                        'body' =>
-                            $response->json(),
-                    ]
-                );
-
-
-                $message = match (
-                    $response->status()
-                ) {
-
-                    400 =>
-                        'Permintaan ke Gemini tidak dapat diproses.',
-
-                    401 =>
-                        'Gemini API Key tidak valid.',
-
-                    403 =>
-                        'Akses Gemini API ditolak. Periksa API Key dan project Google AI Studio.',
-
-                    404 =>
-                        'Model Gemini yang digunakan tidak tersedia.',
-
-                    429 =>
-                        'Batas penggunaan Gemini sementara tercapai. Silakan coba kembali beberapa saat lagi.',
-
-                    default =>
-                        'Gemini sedang tidak dapat memproses analisis. Silakan coba kembali.',
-
-                };
-
-
-                return back()
-                    ->withInput()
-                    ->with(
-                        'error',
-                        $message
-                    );
-            }
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | Mengambil Teks Jawaban Gemini
-            |--------------------------------------------------------------------------
-            */
-
-            $result = collect(
-                $response->json(
-                    'candidates.0.content.parts',
-                    []
-                )
-            )
-                ->pluck('text')
-                ->filter()
-                ->implode("\n");
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | Memastikan Gemini Memberikan Jawaban
-            |--------------------------------------------------------------------------
-            */
-
-            if (blank($result)) {
-
-                Log::warning(
-                    'Gemini returned empty response',
-                    [
-                        'response' =>
-                            $response->json(),
-                    ]
-                );
-
-
-                return back()
-                    ->withInput()
-                    ->with(
-                        'error',
-                        'Gemini belum memberikan hasil analisis. Silakan coba kembali.'
-                    );
-            }
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | Menyimpan Riwayat AI
-            |--------------------------------------------------------------------------
-            |
-            | Periode menunjukkan enam bulan data tren
-            | yang digunakan sebagai salah satu dasar analisis.
-            |
-            */
-
-            $recommendation =
-                AiRecommendation::create([
-                    'user_id' =>
-                        Auth::id(),
-
-                    'type' =>
-                        $validated['analysis_type'],
-
-                    'period_start' =>
-                        $businessData['periodStart']
-                            ->toDateString(),
-
-                    'period_end' =>
-                        $businessData['periodEnd']
-                            ->toDateString(),
-
-                    'input_summary' =>
-                        $businessSummary,
-
-                    'result' =>
-                        $result,
-                ]);
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | Kembali ke Halaman AI
-            |--------------------------------------------------------------------------
-            */
-
-            return redirect()
-                ->route('ai.index')
-                ->with(
-                    'success',
-                    'Analisis AI berhasil dibuat.'
-                )
-                ->with(
-                    'ai_result',
-                    $result
-                )
-                ->with(
-                    'ai_type',
-                    $validated['analysis_type']
-                )
-                ->with(
-                    'ai_recommendation_id',
-                    $recommendation->id
-                );
-
-        } catch (\Throwable $exception) {
-
-            Log::error(
-                'Gemini Connection Error',
+        $geminiResponse = $this->callGeminiApi(
+            $apiKey,
+            $model,
+            [
                 [
-                    'message' =>
-                        $exception->getMessage(),
-                ]
-            );
+                    'role' => 'user',
+                    'parts' => [
+                        ['text' => $prompt],
+                    ],
+                ],
+            ],
+            [
+                'temperature' => $validated['analysis_type'] === 'promotion' ? 0.65 : 0.45,
+                'maxOutputTokens' => 4096,
+            ]
+        );
 
-
+        if (!$geminiResponse['ok']) {
             return back()
                 ->withInput()
-                ->with(
-                    'error',
-                    'Tidak dapat terhubung ke Gemini. Periksa koneksi internet dan coba kembali.'
-                );
+                ->with('error', $geminiResponse['message']);
         }
+
+        $result = $geminiResponse['text'];
+
+        /*
+        |--------------------------------------------------------------------------
+        | Menyimpan Riwayat AI
+        |--------------------------------------------------------------------------
+        |
+        | Periode menunjukkan enam bulan data tren
+        | yang digunakan sebagai salah satu dasar analisis.
+        |
+        */
+
+        $recommendation = AiRecommendation::create([
+            'user_id' => Auth::id(),
+            'type' => $validated['analysis_type'],
+            'period_start' => $businessData['periodStart']->toDateString(),
+            'period_end' => $businessData['periodEnd']->toDateString(),
+            'input_summary' => $businessSummary,
+            'result' => $result,
+        ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Kembali ke Halaman AI
+        |--------------------------------------------------------------------------
+        */
+
+        return redirect()
+            ->route('ai.index')
+            ->with('success', 'Analisis AI berhasil dibuat.')
+            ->with('ai_result', $result)
+            ->with('ai_type', $validated['analysis_type'])
+            ->with('ai_recommendation_id', $recommendation->id);
     }
 
 
@@ -1450,27 +1298,19 @@ PROMPT;
             $businessData['bestSellingProducts']
                 ->map(
                     function ($item) {
-
-                        $productName =
-                            $item->product?->name
-                            ?? 'Produk tidak tersedia';
-
-                        $categoryName =
-                            $item->product?->category?->name
-                            ?? 'Tanpa kategori';
-
+                        $productName = $item->product?->name ?? 'Produk tidak tersedia';
+                        $categoryName = $item->product?->category?->name ?? 'Tanpa kategori';
+                        $price = (float) ($item->product?->price ?? 0);
+                        $stock = (int) ($item->product?->stock ?? 0);
 
                         return sprintf(
-                            '- %s (%s): %d item terjual, pendapatan Rp%s',
+                            '- %s (%s): harga Rp%s, stok saat ini %d, terjual %d item, pendapatan Rp%s',
                             $productName,
                             $categoryName,
+                            number_format($price, 0, ',', '.'),
+                            $stock,
                             $item->total_quantity,
-                            number_format(
-                                (float) $item->total_revenue,
-                                0,
-                                ',',
-                                '.'
-                            )
+                            number_format((float) $item->total_revenue, 0, ',', '.')
                         );
                     }
                 )
@@ -1494,27 +1334,19 @@ PROMPT;
             $businessData['lowSellingProducts']
                 ->map(
                     function ($item) {
-
-                        $productName =
-                            $item->product?->name
-                            ?? 'Produk tidak tersedia';
-
-                        $categoryName =
-                            $item->product?->category?->name
-                            ?? 'Tanpa kategori';
-
+                        $productName = $item->product?->name ?? 'Produk tidak tersedia';
+                        $categoryName = $item->product?->category?->name ?? 'Tanpa kategori';
+                        $price = (float) ($item->product?->price ?? 0);
+                        $stock = (int) ($item->product?->stock ?? 0);
 
                         return sprintf(
-                            '- %s (%s): %d item terjual, pendapatan Rp%s',
+                            '- %s (%s): harga Rp%s, stok saat ini %d, terjual %d item, pendapatan Rp%s',
                             $productName,
                             $categoryName,
+                            number_format($price, 0, ',', '.'),
+                            $stock,
                             $item->total_quantity,
-                            number_format(
-                                (float) $item->total_revenue,
-                                0,
-                                ',',
-                                '.'
-                            )
+                            number_format((float) $item->total_revenue, 0, ',', '.')
                         );
                     }
                 )
@@ -1538,16 +1370,16 @@ PROMPT;
             $businessData['neverSoldProducts']
                 ->map(
                     function ($product) {
-
-                        $categoryName =
-                            $product->category?->name
-                            ?? 'Tanpa kategori';
-
+                        $categoryName = $product->category?->name ?? 'Tanpa kategori';
+                        $price = (float) ($product->price ?? 0);
+                        $stock = (int) ($product->stock ?? 0);
 
                         return sprintf(
-                            '- %s (%s): belum memiliki transaksi penjualan selesai',
+                            '- %s (%s): harga Rp%s, stok saat ini %d, belum memiliki transaksi penjualan selesai',
                             $product->name,
-                            $categoryName
+                            $categoryName,
+                            number_format($price, 0, ',', '.'),
+                            $stock
                         );
                     }
                 )
@@ -1865,68 +1697,37 @@ PROMPT;
 
 
 TUGAS:
-Buat rekomendasi promosi untuk IntanMitha Collection berdasarkan
-data penjualan, performa produk, kondisi stok, dan tren yang
-tersedia.
+Buat rekomendasi & ide promosi yang spesifik untuk IntanMitha Collection
+berdasarkan data produk, kategori, harga, kondisi stok, pelanggan,
+dan riwayat penjualan yang tersedia.
 
 Susun jawaban dengan format:
 
-REKOMENDASI PROMOSI
+IDE & REKOMENDASI PROMOSI
 
-1. Dasar Rekomendasi
-Jelaskan kondisi data yang menjadi dasar rekomendasi promosi.
+1. Dasar Kondisi Bisnis
+Jelaskan secara ringkas kondisi penjualan, jumlah pelanggan terdaftar vs
+pelanggan yang sudah bertransaksi, serta ketersediaan stok sebagai dasar promosi.
 
-Jika membahas tren penjualan, gunakan hanya perbandingan
-antarbulan penuh yang tersedia.
+2. Produk Prioritas Promosi & Evaluasi
+- Sebutkan produk terlaris yang stoknya masih aman untuk dijadikan produk pendorong (anchor).
+- Sebutkan produk penjualan rendah atau belum terjual yang stoknya tersedia untuk dibantu lewat paket bundling atau penawaran khusus.
+- Pastikan produk dengan stok habis atau menipis tidak dipromosikan secara agresif.
 
-Jangan menyebut bulan berjalan sebagai bukti terjadinya
-penurunan atau kenaikan dibandingkan bulan penuh sebelumnya.
+3. Konsep & Ide Kampanye Promosi (3 sampai 5 Ide Konkret)
+Untuk setiap ide promosi, sertakan secara jelas:
+- Nama / Tema Kampanye Promosi
+- Konsep & Strategi Penawaran (misalnya bundling, paket hemat, promo khusus Member vs Non-Member, atau minimum pembelian — sesuaikan dengan harga produk di data)
+- Produk yang Direkomendasikan (sebutkan nama produk, kategori, harga, dan stoknya dari data)
+- Target Pelanggan (misalnya pelanggan baru Non-Member atau pelanggan Member aktif)
+- Rekomendasi Media Promosi (misalnya WhatsApp broadcast, Instagram/TikTok, atau display kasir)
+- Tujuan & Alasan Rekomendasi berdasarkan data aktual InoMitha
 
-Jangan menyebut data 30 hari terakhir mengalami penurunan
-atau kenaikan apabila tidak tersedia data 30 hari sebelumnya
-sebagai pembanding.
+4. Hal yang Perlu Diperhatikan
+Jelaskan risiko terkait ketersediaan stok agar promosi tidak menyebabkan kehabisan barang.
 
-2. Produk yang Layak Diprioritaskan
-Tentukan produk yang berpotensi diprioritaskan dalam promosi.
-
-Pertimbangkan performa penjualan dan kondisi stok agar produk
-dengan stok kritis tidak direkomendasikan secara sembarangan.
-
-Produk terlaris dengan stok aman dapat dipertimbangkan sebagai
-kandidat promosi apabila didukung oleh data yang tersedia.
-
-3. Produk yang Perlu Dievaluasi
-Gunakan produk dengan penjualan rendah atau belum pernah
-terjual sebagai kandidat evaluasi promosi.
-
-Jangan menganggap bahwa rendahnya penjualan pasti disebabkan
-oleh kurangnya promosi.
-
-4. Ide Promosi
-Berikan 3 sampai 5 ide promosi yang realistis untuk toko
-aksesoris dan fashion.
-
-Untuk setiap ide, jelaskan:
-- konsep promosi,
-- produk yang dapat dilibatkan jika didukung data,
-- tujuan promosi,
-- alasan rekomendasi.
-
-5. Hal yang Perlu Diperhatikan
-Jelaskan risiko sederhana, terutama apabila stok produk
-terlalu sedikit untuk dipromosikan.
-
-Jangan merekomendasikan promosi agresif terhadap produk
-dengan stok habis atau menipis tanpa mempertimbangkan
-ketersediaannya terlebih dahulu.
-
-6. Prioritas Utama
-Pilih rekomendasi promosi yang paling layak dilakukan terlebih
-dahulu dan jelaskan alasannya berdasarkan data.
-
-Jangan membuat persentase diskon, harga baru, target demografis,
-karakteristik pelanggan, atau penyebab perubahan penjualan
-yang tidak tersedia dalam data.
+5. Prioritas Eksekusi Utama
+Tentukan 1 kampanye yang paling layak dijalankan lebih dulu dan jelaskan alasannya.
 PROMPT;
         }
 
@@ -1998,5 +1799,138 @@ secara akurat.
 Jangan menghitung stok sekarang dari selisih data penjualan
 dan data restock historis.
 PROMPT;
+    }
+
+    /**
+     * Mengirim permintaan ke Google Gemini API dengan mekanisme retry
+     * dan fallback model otomatis jika model utama mengalami gangguan sementara (503/429).
+     */
+    private function callGeminiApi(
+        string $apiKey,
+        string $primaryModel,
+        array $contents,
+        array $generationConfig = []
+    ): array {
+        if (function_exists('set_time_limit')) {
+            @set_time_limit(90);
+        }
+
+        $models = array_values(array_unique(array_filter([
+            $primaryModel,
+            'gemini-flash-lite-latest',
+            'gemini-3.8-flash',
+            'gemini-flash-latest',
+            'gemini-3.5-flash',
+            'gemini-3.6-flash',
+        ])));
+
+        $lastStatus = 500;
+        $lastMessage = 'Gemini sedang tidak dapat memproses analisis. Silakan coba kembali.';
+
+        foreach ($models as $index => $model) {
+            $maxAttempts = $index === 0 ? 2 : 1;
+
+            for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
+                try {
+                    $response = Http::timeout(20)
+                        ->acceptJson()
+                        ->withHeaders([
+                            'x-goog-api-key' => $apiKey,
+                        ])
+                        ->post(
+                            'https://generativelanguage.googleapis.com/v1beta/models/'
+                            . $model
+                            . ':generateContent',
+                            [
+                                'contents' => $contents,
+                                'generationConfig' => $generationConfig,
+                            ]
+                        );
+
+                    if ($response->successful()) {
+                        $text = collect($response->json('candidates.0.content.parts', []))
+                            ->reject(fn ($part) => ($part['thought'] ?? false) === true)
+                            ->pluck('text')
+                            ->filter()
+                            ->implode("\n");
+
+                        if (filled($text)) {
+                            return [
+                                'ok' => true,
+                                'text' => trim($text),
+                                'model' => $model,
+                            ];
+                        }
+
+                        Log::warning('Gemini returned empty response', [
+                            'model' => $model,
+                            'response' => $response->json(),
+                        ]);
+
+                        $lastStatus = 200;
+                        $lastMessage = 'Gemini belum memberikan hasil analisis. Silakan coba kembali.';
+                        break;
+                    }
+
+                    $lastStatus = $response->status();
+                    Log::error('Gemini API Error', [
+                        'model' => $model,
+                        'attempt' => $attempt,
+                        'status' => $lastStatus,
+                        'body' => $response->json(),
+                    ]);
+
+                    if (in_array($lastStatus, [400, 401, 403], true)) {
+                        $lastMessage = match ($lastStatus) {
+                            400 => 'Permintaan ke Gemini tidak dapat diproses.',
+                            401 => 'Gemini API Key tidak valid.',
+                            403 => 'Akses Gemini API ditolak. Periksa API Key dan project Google AI Studio.',
+                        };
+
+                        return [
+                            'ok' => false,
+                            'status' => $lastStatus,
+                            'message' => $lastMessage,
+                        ];
+                    }
+
+                    $lastMessage = match ($lastStatus) {
+                        404 => 'Model Gemini yang digunakan tidak tersedia.',
+                        429 => 'Batas penggunaan Gemini sementara tercapai. Silakan coba kembali beberapa saat lagi.',
+                        503 => 'Layanan Gemini AI sedang mengalami lonjakan permintaan sementara. Silakan coba kembali beberapa saat lagi.',
+                        default => 'Gemini sedang tidak dapat memproses analisis. Silakan coba kembali.',
+                    };
+
+                    if (in_array($lastStatus, [429, 500, 503], true) && $attempt < $maxAttempts) {
+                        usleep(600000);
+                        continue;
+                    }
+
+                    break;
+                } catch (\Throwable $exception) {
+                    Log::error('Gemini Connection Error', [
+                        'model' => $model,
+                        'attempt' => $attempt,
+                        'message' => $exception->getMessage(),
+                    ]);
+
+                    $lastStatus = 0;
+                    $lastMessage = 'Tidak dapat terhubung ke Gemini. Periksa koneksi internet dan coba kembali.';
+
+                    if ($attempt < $maxAttempts) {
+                        usleep(500000);
+                        continue;
+                    }
+
+                    break;
+                }
+            }
+        }
+
+        return [
+            'ok' => false,
+            'status' => $lastStatus,
+            'message' => $lastMessage,
+        ];
     }
 }

@@ -204,7 +204,7 @@
                 <x-icon name="sparkles" size="16" />
                 <span>Executive Business Overview</span>
             </div>
-            <h1 class="im-hero-title">Selamat Datang, {{ auth()->user()->name }}</h1>
+            <h1 class="im-hero-title">Selamat Datang, {{ auth()->user()->name }}!</h1>
             <p class="im-hero-desc">
                 Pantau performa penjualan, kondisi stok produk, pelanggan, dan aktivitas
                 transaksi IntanMitha Collection secara real-time dalam satu tampilan terpusat.
