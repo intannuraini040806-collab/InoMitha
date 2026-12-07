@@ -295,7 +295,11 @@
                     </div>
                     <div class="im-user-detail">
                         <div class="im-user-name">{{ $currentUser->name }}</div>
-                        <div class="im-user-role">{{ $userRoleLabel }}</div>
+                        <div class="im-user-role">
+                            <span class="im-badge {{ $isAdmin ? 'im-badge-primary' : 'im-badge-teal' }}" style="padding: 2px 9px; font-size: 0.78rem;">
+                                {{ $userRoleLabel }}
+                            </span>
+                        </div>
                     </div>
                 </a>
 

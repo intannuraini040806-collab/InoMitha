@@ -16,29 +16,31 @@
         display: flex;
         flex-direction: column;
         gap: 12px;
-        padding: 20px;
+        padding: 22px;
         border: 1px solid var(--im-border);
         border-radius: 16px;
-        background: var(--im-surface-alt);
+        background: linear-gradient(145deg, #ffffff 0%, #fcf4f8 100%);
+        box-shadow: 0 6px 20px rgba(143, 70, 103, 0.07);
         transition: transform var(--im-transition), border-color var(--im-transition), background var(--im-transition), box-shadow var(--im-transition);
     }
 
     .im-kasir-action-card:hover {
-        transform: translateY(-3px);
+        transform: translateY(-4px);
         border-color: var(--im-primary);
-        background: var(--im-surface);
-        box-shadow: var(--im-shadow-sm);
+        background: linear-gradient(145deg, #ffffff 0%, #faeef4 100%);
+        box-shadow: 0 14px 30px rgba(143, 70, 103, 0.16);
     }
 
     .im-kasir-action-icon {
-        width: 46px;
-        height: 46px;
-        border-radius: 13px;
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
         display: flex;
         align-items: center;
         justify-content: center;
-        background: var(--im-primary-light);
-        color: var(--im-primary);
+        background: linear-gradient(135deg, #8f4667, #bd6688);
+        color: #ffffff;
+        box-shadow: 0 8px 18px rgba(143, 70, 103, 0.25);
     }
 
     .im-kasir-action-title {
@@ -142,7 +144,7 @@
                 </a>
 
                 <a href="{{ route('customers.index') }}" class="im-kasir-action-card">
-                    <div class="im-kasir-action-icon" style="background: var(--im-gold-light); color: var(--im-gold-dark);">
+                    <div class="im-kasir-action-icon" style="background: linear-gradient(135deg, #b87d24, #e2aa4b); color: #ffffff; box-shadow: 0 8px 18px rgba(201, 141, 50, 0.25);">
                         <x-icon name="users" size="22" />
                     </div>
                     <div class="im-kasir-action-title">Data Pelanggan</div>
@@ -150,7 +152,7 @@
                 </a>
 
                 <a href="{{ route('inventory.stock-in.create') }}" class="im-kasir-action-card">
-                    <div class="im-kasir-action-icon" style="background: var(--im-teal-light); color: var(--im-teal);">
+                    <div class="im-kasir-action-icon" style="background: linear-gradient(135deg, #0f766e, #14b8a6); color: #ffffff; box-shadow: 0 8px 18px rgba(15, 118, 110, 0.25);">
                         <x-icon name="package-plus" size="22" />
                     </div>
                     <div class="im-kasir-action-title">Stok Masuk</div>
@@ -158,7 +160,7 @@
                 </a>
 
                 <a href="{{ route('inventory.stock-out.create') }}" class="im-kasir-action-card">
-                    <div class="im-kasir-action-icon" style="background: var(--im-navy-light); color: var(--im-navy);">
+                    <div class="im-kasir-action-icon" style="background: linear-gradient(135deg, #273c75, #4b6cb7); color: #ffffff; box-shadow: 0 8px 18px rgba(39, 60, 117, 0.25);">
                         <x-icon name="package-minus" size="22" />
                     </div>
                     <div class="im-kasir-action-title">Stok Keluar</div>

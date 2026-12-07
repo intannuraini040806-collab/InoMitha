@@ -21,10 +21,11 @@
             position: relative;
             overflow-x: hidden;
             background:
-                radial-gradient(circle at 10% 15%, rgba(107, 36, 71, 0.14), transparent 34%),
-                radial-gradient(circle at 90% 85%, rgba(15, 118, 110, 0.12), transparent 36%),
-                radial-gradient(circle at 80% 10%, rgba(201, 146, 59, 0.12), transparent 28%),
-                linear-gradient(145deg, #f9f6f8 0%, #f4eef2 55%, #f2f5f4 100%);
+                radial-gradient(circle at 12% 16%, rgba(189, 102, 136, 0.28), transparent 36%),
+                radial-gradient(circle at 88% 84%, rgba(20, 184, 166, 0.20), transparent 38%),
+                radial-gradient(circle at 82% 14%, rgba(226, 170, 75, 0.24), transparent 32%),
+                radial-gradient(circle at 18% 88%, rgba(143, 70, 103, 0.20), transparent 34%),
+                linear-gradient(145deg, #fbf0f5 0%, #f6e7f0 50%, #f1f5f8 100%);
         }
 
         .im-login-pattern {
@@ -32,8 +33,32 @@
             inset: 0;
             pointer-events: none;
             z-index: 0;
-            background-image: radial-gradient(rgba(107, 36, 71, 0.07) 1.25px, transparent 1.25px);
-            background-size: 28px 28px;
+            background-image:
+                url("data:image/svg+xml,%3Csvg width='56' height='56' viewBox='0 0 56 56' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%238f4667' stroke-opacity='0.09' stroke-width='1.1'%3E%3Cpath d='M28 6L50 28L28 50L6 28Z'/%3E%3Ccircle cx='28' cy='28' r='4'/%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        .im-login-orb {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1;
+            filter: blur(18px);
+        }
+
+        .im-login-orb-1 {
+            width: 260px;
+            height: 260px;
+            top: -80px;
+            left: 5%;
+            background: rgba(189, 102, 136, 0.24);
+        }
+
+        .im-login-orb-2 {
+            width: 240px;
+            height: 240px;
+            bottom: -70px;
+            right: 6%;
+            background: rgba(226, 170, 75, 0.22);
         }
 
         .im-login-shell {
@@ -45,9 +70,9 @@
             grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
             border-radius: 28px;
             overflow: hidden;
-            background: var(--im-surface);
-            border: 1px solid rgba(255, 255, 255, 0.9);
-            box-shadow: 0 30px 80px rgba(38, 13, 27, 0.18), 0 8px 24px rgba(38, 13, 27, 0.06);
+            background: linear-gradient(160deg, #ffffff 0%, #fdf6fa 100%);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 0 32px 86px rgba(94, 36, 65, 0.24), 0 0 0 1px rgba(189, 102, 136, 0.16);
             animation: imLoginFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
@@ -211,11 +236,16 @@
 
         /* Form Panel */
         .im-login-form-panel {
+            position: relative;
+            overflow: hidden;
             display: flex;
             flex-direction: column;
             justify-content: center;
             padding: 50px 48px;
-            background: var(--im-surface);
+            background:
+                radial-gradient(circle at 95% 8%, rgba(226, 170, 75, 0.10), transparent 35%),
+                radial-gradient(circle at 8% 92%, rgba(189, 102, 136, 0.09), transparent 35%),
+                linear-gradient(165deg, #ffffff 0%, #fdf5f9 100%);
         }
 
         .im-login-eyebrow {
@@ -375,6 +405,8 @@
         }
 
         .im-login-submit {
+            position: relative;
+            overflow: hidden;
             width: 100%;
             height: 54px;
             border: none;
@@ -385,11 +417,28 @@
             gap: 10px;
             color: #ffffff;
             background: linear-gradient(135deg, var(--im-primary) 0%, var(--im-primary-soft) 100%);
-            box-shadow: 0 10px 26px rgba(107, 36, 71, 0.28);
+            box-shadow: 0 12px 28px rgba(143, 70, 103, 0.34), 0 0 0 1px rgba(245, 213, 152, 0.25);
             font-size: 1.0625rem;
             font-weight: 700;
             cursor: pointer;
             transition: transform var(--im-transition), box-shadow var(--im-transition), background var(--im-transition);
+        }
+
+        .im-login-submit::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 65%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+            transform: skewX(-20deg);
+            transition: left 0.55s ease;
+            pointer-events: none;
+        }
+
+        .im-login-submit:hover::after {
+            left: 140%;
         }
 
         .im-login-submit:hover {
@@ -471,6 +520,8 @@
 <body class="im-login-body">
 
     <div class="im-login-pattern" aria-hidden="true"></div>
+    <div class="im-login-orb im-login-orb-1" aria-hidden="true"></div>
+    <div class="im-login-orb im-login-orb-2" aria-hidden="true"></div>
 
     <main class="im-login-shell">
 
